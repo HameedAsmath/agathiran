@@ -1,29 +1,62 @@
 # Notifications
 
-> Status: **in-app notifications live since Phase 4** (written by the workflow functions: allocation, allocation cancelled, interest confirmed, kindly "not selected", withdrawal, completion thanks, account approved). Email and push delivery, Realtime updates and the notification centre UI are Phase 5. Known gap: notification text written by database functions is English-only — Phase 5 renders them from bilingual templates using the type + request.
+> Status: **complete in Phase 5** — in-app centre with live bell, email (Brevo / Resend / Mailpit / console), Web Push, reminders, announcements, "notify matching volunteers", delivery logs and failure alerts.
 
 ## Channels
 
 | Channel | Storage | Delivery |
 |---|---|---|
-| In-app | `notifications` (per user, `read_at`, deep `link_path`) | Supabase Realtime subscription on the user's rows |
-| Email | `email_delivery_logs` | Provider interface (`brevo` / `resend` / `console`) |
-| Web Push | `push_subscriptions`, `push_delivery_logs` | `web-push` with VAPID keys from a Server Action / job |
+| In-app | `notifications` (per user, `type`, `params`, `read_at`, `link_path`) | `/notifications` page + header bell; live via Supabase Realtime |
+| Email | `email_delivery_logs` | `src/lib/email/provider.ts` (`brevo` / `resend` / `mailpit` / `console`) |
+| Web Push | `push_subscriptions`, `push_delivery_logs` | `web-push` with VAPID keys (`src/lib/push/send.ts`) |
 
-Preferences: `notification_preferences` (email/push toggles per type, quiet hours). Essential messages (allocation confirmations, account approval) are always sent in-app.
+## How a notification travels
+
+1. Database functions (allocation, interests, comments, messages, announcements, reminders…) insert a row in `notifications` with a `type`, `params` (e.g. `actor`) and a `dedupe_key`. Writing the row is part of the same transaction as the action, so a notification never exists for an action that failed.
+2. The dispatcher (`src/lib/notify/dispatch.ts`) picks up rows with `dispatched_at is null`, claims each with a conditional update (so two runs never send twice), and decides channels with `channelsFor()` (`src/lib/notify/channels.ts`) from the type rules and the person's `notification_preferences`.
+3. Text is rendered per person in their language (`profiles.preferred_locale`) from `messages/*.json` → `notif.<type>.title/body` — the database never stores the final wording, so English and Tamil are both exact. Announcements are sent as the coordinator wrote them.
+4. The dispatcher runs:
+   - right after a user action (`triggerDispatch()` uses `after()`, so the response isn't delayed), and
+   - every minute from `pg_cron` (`agathiran-dispatch` → `private.call_dispatcher()` → `pg_net` POST to `/api/jobs/dispatch` with `Authorization: Bearer CRON_SECRET`) as a safety net.
 
 ## Rules
 
-- **No duplicates:** every notification carries a `dedupe_key` (e.g. `new_request:<id>`); a unique index on `(user_id, dedupe_key)` rejects repeats.
-- **Delivery truth:** an email is `accepted` when the provider accepts the API call; it becomes `delivered` / `bounced` / `failed` only from the provider's webhook (`/api/webhooks/email`, verified with `EMAIL_WEBHOOK_SECRET`).
-- Failed email/push deliveries raise `admin_alerts` (`email_failure`, `push_failure`), deduplicated.
-- Push subscriptions that return 404/410 are revoked automatically.
-- Notifications are written with the user's preferred language (`profiles.preferred_locale`).
+- **No duplicates:** `dedupe_key` + unique index on `(user_id, dedupe_key)`; announcements refuse an identical send within 10 minutes (`errors.duplicateSend`).
+- **Essential emails** (chosen for a request, assignment changed, account approved, reminders) are sent even if the person switched off general emails; announcement/nearby-request emails respect the switch.
+- **Daily email budget:** `EMAIL_DAILY_LIMIT` (default 280, under Brevo's 300/day). Past the budget, in-app and push still go out; email is skipped and logged.
+- **Delivery truth:** email is `accepted` when the provider accepts it; `delivered` / `bounced` / `failed` only from the provider webhook `/api/webhooks/email?token=EMAIL_WEBHOOK_SECRET` (Brevo and Resend event formats mapped).
+- Failed email deliveries raise an `email_failure` admin alert (deduplicated).
+- Push subscriptions answering 404/410 are revoked automatically.
+- Comments and messages pass through `mask_contacts()` — phone numbers and emails are hidden (`••••`) before saving.
 
-## Matching (Phase 4)
+## Types
 
-On publish, eligible volunteers = active + matching location/district + category (or "can help anything") + language (when the request specifies one) + availability. Admins preview the recipient list and count before sending.
+`allocation`, `allocation_cancelled`, `interest_confirmed`, `not_selected` (kind wording, keeps the volunteer in the pool), `volunteer_withdrawal`, `mention`, `comment_reply`, `direct_message`, `new_request_nearby`, `urgent_request`, `assignment_reminder` (day before + 2 h before, cron `agathiran-reminders` every 15 min), `completion_update`, `account_approved`, `announcement`.
 
-## iPhone
+## Matching volunteers (announcements and "Notify volunteers nearby")
 
-Web Push on iOS only works after **Share → Add to Home Screen** and opening the app from the Home Screen; permission must be requested from a user tap. The install guide strings are in `messages/*.json` → `pwa`. We never ask for permission on first page load.
+- **Notify volunteers nearby** (request page, published requests): active volunteers whose district, kinds of help ("can help with anything" counts) and languages match. Coordinators see the count and the first names before sending; each person is told about a request once.
+- **Announcements** (`/admin/announcements`, permission `announcements.send`, password re-check): audience by districts, languages, kinds of help, tags, or "offered to help with request X"; recipient preview before sending; channels in-app (always) + optional email + push; friendly template text in both languages.
+
+## Realtime
+
+The bell and open conversations subscribe with `subscribeToChanges()` (`src/lib/supabase/realtime.ts`). It loads the session and calls `realtime.setAuth()` **before** joining — joining earlier registers the listener as anonymous and RLS then hides every change. Each channel gets a unique topic (React may mount twice). Pages also refresh when they become visible again, because phones pause sockets in the background.
+
+## Phone notifications (Web Push)
+
+- `/settings` → **Phone notifications**: permission is requested only after the person taps *Turn on* — never on page load. Includes *Send a test* and *Turn off*.
+- **iPhone:** Web Push works only on iOS 16.4+ after **Share → Add to Home Screen** and opening from the Home Screen. When the page is opened in Safari, settings shows a 3-step picture guide instead of the button.
+- **Android/desktop:** when the browser offers installation, an *Install the app* button appears.
+- Generate keys once: `pnpm dlx web-push generate-vapid-keys` → `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=mailto:…`.
+
+## Local testing
+
+- Emails go to **Mailpit**: http://127.0.0.1:54324 (`EMAIL_PROVIDER=mailpit`).
+- After `supabase db reset`, re-insert the dispatcher config (the cron call needs it):
+
+  ```sql
+  insert into private.job_config(key, value) values
+    ('dispatch_url', 'http://host.docker.internal:3001/api/jobs/dispatch'),
+    ('cron_secret', '<CRON_SECRET from .env.local>')
+  on conflict (key) do update set value = excluded.value;
+  ```

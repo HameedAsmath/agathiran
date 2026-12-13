@@ -34,3 +34,13 @@ export function formatTime(time: string | null, locale: string): string {
     timeZone: TZ,
   }).format(d);
 }
+
+/** "5 minutes ago" / "2 days ago" in the interface language. */
+export function timeAgo(iso: string, locale: string, now: number = Date.now()): string {
+  const rel = new Intl.RelativeTimeFormat(locale === "ta" ? "ta-IN" : "en-IN", { numeric: "auto" });
+  const mins = Math.round((new Date(iso).getTime() - now) / 60000);
+  if (Math.abs(mins) < 60) return rel.format(mins, "minute");
+  const hours = Math.round(mins / 60);
+  if (Math.abs(hours) < 24) return rel.format(hours, "hour");
+  return rel.format(Math.round(hours / 24), "day");
+}

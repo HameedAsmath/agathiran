@@ -761,14 +761,14 @@ isOneToOne: true
                   ]
                 },"notifications": {
                   Row: {
-                    "actor_id": string | null,"body": string | null,"created_at": string,"dedupe_key": string | null,"id": string,"link_path": string | null,"read_at": string | null,"request_id": string | null,"title": string,"type": string,"user_id": string
+                    "actor_id": string | null,"body": string | null,"created_at": string,"dedupe_key": string | null,"dispatched_at": string | null,"id": string,"link_path": string | null,"params": NonNullable<Json>,"read_at": string | null,"request_id": string | null,"title": string,"type": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"id"?: string,"link_path"?: string | null,"read_at"?: string | null,"request_id"?: string | null,"title": string,"type": string,"user_id": string
+                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"dispatched_at"?: string | null,"id"?: string,"link_path"?: string | null,"params"?: NonNullable<Json>,"read_at"?: string | null,"request_id"?: string | null,"title": string,"type": string,"user_id": string
                   }
                   Update: {
-                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"id"?: string,"link_path"?: string | null,"read_at"?: string | null,"request_id"?: string | null,"title"?: string,"type"?: string,"user_id"?: string
+                    "actor_id"?: string | null,"body"?: string | null,"created_at"?: string,"dedupe_key"?: string | null,"dispatched_at"?: string | null,"id"?: string,"link_path"?: string | null,"params"?: NonNullable<Json>,"read_at"?: string | null,"request_id"?: string | null,"title"?: string,"type"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -2401,8 +2401,14 @@ isOneToOne: false
 "assign_role":
 { Args: { "p_district"?: number,"p_role_key": string,"p_user": string }; Returns: undefined
                            },
+"audience_ids":
+{ Args: { "p_filter": Json }; Returns: string[]
+                           },
 "can_edit_request":
 { Args: { "p_request": string }; Returns: boolean
+                           },
+"can_read_conversation":
+{ Args: { "conv": string,"uid"?: string }; Returns: boolean
                            },
 "cancel_allocation":
 { Args: { "p_allocation": string,"p_reason"?: string }; Returns: undefined
@@ -2427,6 +2433,9 @@ isOneToOne: false
                            },
 "duplicate_request":
 { Args: { "p_request": string }; Returns: string
+                           },
+"edit_comment":
+{ Args: { "p_body"?: string,"p_comment": string,"p_delete"?: boolean }; Returns: undefined
                            },
 "express_interest":
 { Args: { "p_date_ids": (string)[],"p_message"?: string,"p_request": string }; Returns: string
@@ -2457,9 +2466,23 @@ isOneToOne: false
 "is_super_admin":
 { Args: { "uid"?: string }; Returns: boolean
                            },
+"mark_conversation_read":
+{ Args: { "p_conversation": string }; Returns: undefined
+                           },
+"mark_notifications_read":
+{ Args: { "p_ids"?: (string)[] }; Returns: undefined
+                           },
+"mask_contacts":
+{ Args: { "p": string }; Returns: string
+                           },
 "my_assignment_contact":
 { Args: { "p_allocation": string }; Returns: {
               "contact_name": string,"contact_phone": string
+            }[]
+                           },
+"my_conversations":
+{ Args: { "p_support_inbox"?: boolean }; Returns: {
+              "id": string,"kind": Database["public"]['Enums']["conversation_kind"],"last_message": string,"last_message_at": string,"other_name": string,"title": string,"unread": number
             }[]
                            },
 "my_permissions":
@@ -2467,13 +2490,27 @@ isOneToOne: false
               "permission_key": string,"scope_district_id": number
             }[]
                            },
+"notify_matching_volunteers":
+{ Args: { "p_dry_run"?: boolean,"p_request": string }; Returns: Json
+                           },
 "notify_user":
 { Args: { "p_body": string,"p_dedupe": string,"p_link": string,"p_request": string,"p_title": string,"p_type": string,"p_user": string }; Returns: undefined
+                           },
+"post_comment":
+{ Args: { "p_body": string,"p_mentions"?: (string)[],"p_parent"?: string,"p_request": string }; Returns: string
+                           },
+"preview_audience":
+{ Args: { "p_filter": Json }; Returns: {
+              "sample": (string)[],"total": number
+            }[]
                            },
 "public_impact_stats":
 { Args: Record<PropertyKey, never>; Returns: {
               "districts": number,"duties_completed": number,"volunteers": number
             }[]
+                           },
+"queue_assignment_reminders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "raise_alert":
 { Args: { "p_body": string,"p_dedupe": string,"p_district": number,"p_kind": string,"p_request": string,"p_severity": Database["public"]['Enums']["alert_severity"],"p_title": string,"p_user": string }; Returns: undefined
@@ -2521,6 +2558,12 @@ isOneToOne: false
               "account_status": Database["public"]['Enums']["account_status"],"area": string,"created_at": string,"district_en": string,"district_ta": string,"email": string,"engagement_level": Database["public"]['Enums']["engagement_level"],"full_name": string,"id": string,"is_staff": boolean,"last_seen_at": string,"onboarding_done": boolean,"phone": string,"roles": (string)[],"tags": Json,"total_count": number,"verification_status": Database["public"]['Enums']["verification_status"]
             }[]
                            },
+"send_announcement":
+{ Args: { "p_body": string,"p_channels": (Database["public"]['Enums']["notification_channel"])[],"p_filter": Json,"p_idempotency_key": string,"p_request"?: string,"p_title": string }; Returns: Json
+                           },
+"send_message":
+{ Args: { "p_body": string,"p_conversation": string }; Returns: string
+                           },
 "set_account_status":
 { Args: { "p_reason"?: string,"p_status": Database["public"]['Enums']["account_status"],"p_user": string }; Returns: undefined
                            },
@@ -2529,6 +2572,9 @@ isOneToOne: false
                            },
 "set_role_permissions":
 { Args: { "p_keys": (string)[],"p_role": string }; Returns: undefined
+                           },
+"start_conversation":
+{ Args: { "p_title"?: string,"p_with"?: string }; Returns: string
                            },
 "suggest_volunteers":
 { Args: { "p_date": string,"p_limit"?: number }; Returns: {

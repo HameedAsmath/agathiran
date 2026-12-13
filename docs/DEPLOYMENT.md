@@ -41,12 +41,38 @@ The app is a standard Next.js 16 app (`pnpm build`, `pnpm start`). Options:
 
 ## 4. Scheduled jobs
 
-Use Supabase `pg_cron` (free) for lifecycle transitions, alerts, reminders and keeping the free project active. Vercel Hobby cron is limited to once per day.
+Supabase `pg_cron` (free) runs everything; no host cron is needed (Vercel Hobby cron is limited to once per day).
 
-## 5. Post-deploy checks
+| Job | Schedule | What it does |
+|---|---|---|
+| `agathiran-lifecycle` | every 30 min | request/date status changes, alerts |
+| `agathiran-reminders` | every 15 min | assignment reminders (day before, 2 h before) |
+| `agathiran-dispatch` | every minute | calls `/api/jobs/dispatch` to send pending email/push |
+
+Enable the **pg_cron** and **pg_net** extensions (Database → Extensions), then tell the dispatcher where the app lives (SQL Editor, once; the secret must equal `CRON_SECRET`):
+
+```sql
+insert into private.job_config(key, value) values
+  ('dispatch_url', 'https://YOUR_DOMAIN/api/jobs/dispatch'),
+  ('cron_secret', 'SAME_VALUE_AS_CRON_SECRET')
+on conflict (key) do update set value = excluded.value;
+```
+
+## 5. Email and phone notifications
+
+1. **Brevo:** create a free account, verify the sending domain (SPF/DKIM), create an API key → `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`. Keep `EMAIL_DAILY_LIMIT=280`.
+2. **Delivery webhook:** Brevo → Transactional → Settings → Webhooks → URL `https://YOUR_DOMAIN/api/webhooks/email?token=EMAIL_WEBHOOK_SECRET`, events *delivered, hard bounce, soft bounce, blocked, error*. (Resend: same URL in its webhook settings.)
+3. **VAPID keys:** `pnpm dlx web-push generate-vapid-keys` → `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=mailto:you@yourdomain`. Changing the keys later invalidates every phone subscription.
+4. **Realtime:** the migrations add `messages` and `notifications` to the `supabase_realtime` publication — nothing to switch on.
+5. Set `NEXT_PUBLIC_SITE_URL` to the production URL (used in email links).
+
+## 6. Post-deploy checks
 
 - Sign up with a real email → confirm link opens on a phone → onboarding.
 - Forgot password → link → reset → login.
 - `/admin` refuses a volunteer; works for the Super Admin.
 - Switch language; test larger text; test dark mode.
+- Settings → Phone notifications → Turn on → Send a test (Android Chrome; iPhone from the Home Screen).
+- Coordinator: Notify volunteers nearby on a published request → email arrives, Brevo log shows *delivered*.
+- Send a message to coordinators → reply appears live without reloading.
 - Run Lighthouse (PWA + accessibility) on `/` and `/signup`.

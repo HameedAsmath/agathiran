@@ -232,7 +232,11 @@
     "wf_volunteer_inactive": "This volunteer's account isn't active.",
     "wf_invalid_transition": "This change isn't possible right now. Please refresh.",
     "wf_not_ready": "This request can be confirmed only after its dates have passed.",
-    "wf_reason_required": "Please write a short reason."
+    "wf_reason_required": "Please write a short reason.",
+    "commentInvalid": "Please write a comment (up to 2000 characters).",
+    "duplicateSend": "This announcement was just sent. To avoid duplicates, it wasn't sent again.",
+    "pushNotConfigured": "Phone notifications aren't set up on the server yet.",
+    "pushFailed": "We couldn't send to this device. Please turn notifications off and on again."
   },
   "offline": {
     "title": "You're offline",
@@ -542,7 +546,8 @@
       "mentions": "When someone mentions me",
       "direct_messages": "New messages",
       "announcements": "Announcements from the trust"
-    }
+    },
+    "phoneNotifications": "Phone notifications"
   },
   "admin": {
     "reauthTitle": "Confirm it's you",
@@ -557,7 +562,9 @@
       "tags": "Tags",
       "locations": "Locations",
       "requests": "Requests",
-      "categories": "Kinds of help"
+      "categories": "Kinds of help",
+      "inbox": "Coordinators' inbox",
+      "announcements": "Announcements"
     },
     "approveNamed": "Approve {name}",
     "approved": "{name} is approved. Welcome to the team!",
@@ -1253,5 +1260,175 @@
       "warning": "Warning",
       "info": "Information"
     }
+  },
+  "notif": {
+    "allocation": {
+      "title": "You've been chosen to help!",
+      "body": "Please confirm you can help with “{request}”."
+    },
+    "allocation_cancelled": {
+      "title": "An assignment has changed",
+      "body": "Your assignment for “{request}” has been updated. Thank you for being ready to help."
+    },
+    "interest_confirmed": {
+      "title": "Thank you for offering to help!",
+      "body": "We've received your interest in “{request}”. A coordinator will confirm with you."
+    },
+    "not_selected": {
+      "title": "Thank you for stepping forward!",
+      "body": "We truly appreciate your willingness to help with “{request}”. We've arranged support for this requirement, but we're keeping your interest in mind for upcoming opportunities. We hope to work with you soon!"
+    },
+    "volunteer_withdrawal": {
+      "title": "A volunteer can't make it",
+      "body": "Please check “{request}” and choose a replacement."
+    },
+    "mention": {
+      "title": "{actor} mentioned you"
+    },
+    "comment_reply": {
+      "title": "{actor} replied to you"
+    },
+    "direct_message": {
+      "title": "New message from {actor}"
+    },
+    "new_request_nearby": {
+      "title": "Someone near you needs help",
+      "body": "Your support can make a meaningful difference: “{request}”. Please take a look."
+    },
+    "urgent_request": {
+      "title": "Urgent: help needed near you",
+      "body": "“{request}” needs volunteers soon. Can you help?"
+    },
+    "assignment_reminder": {
+      "title": "Reminder: you're helping soon",
+      "body": "“{request}” — thank you! Please reach on time and carry what's needed."
+    },
+    "completion_update": {
+      "title": "Thank you for helping!",
+      "body": "Your help with “{request}” made a real difference. Thank you from all of us at Agathiran Trust."
+    },
+    "account_approved": {
+      "title": "Welcome to Agathiran Trust!",
+      "body": "Your volunteer account is approved. You can now offer to help with requests near you."
+    }
+  },
+  "notifEmail": {
+    "open": "Open Agathiran",
+    "footer": "You're receiving this because you volunteer with Agathiran Trust. Change what we send you in Settings.",
+    "trust": "Agathiran Trust"
+  },
+  "notifCentre": {
+    "title": "Notifications",
+    "bell": "Notifications",
+    "bellUnread": "{count, plural, =1 {Notifications, 1 unread} other {Notifications, # unread}}",
+    "unreadCount": "{count, plural, =0 {All caught up} =1 {1 unread} other {# unread}}",
+    "markAll": "Mark all as read",
+    "empty": "No notifications yet.",
+    "unreadLabel": "Unread"
+  },
+  "comments": {
+    "title": "{count, plural, =0 {Questions & comments} =1 {1 comment} other {# comments}}",
+    "privacyHint": "Please don't share phone numbers or personal details here — they're hidden automatically. For a private question,",
+    "contactUs": "message the coordinators",
+    "empty": "No questions yet. Ask anything about this request.",
+    "askLabel": "Ask a question or leave a comment",
+    "replyLabel": "Write a reply",
+    "placeholder": "Type here… Use @ to mention someone.",
+    "mentionHint": "Type @ and a name to mention someone.",
+    "mentionList": "People you can mention",
+    "post": "Post",
+    "reply": "Reply",
+    "sendReply": "Reply",
+    "edit": "Edit comment",
+    "editNamed": "Edit your comment",
+    "deleteNamed": "Delete comment",
+    "confirmDelete": "Delete this comment?",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edited": "edited",
+    "coordinator": "Coordinator",
+    "someone": "Member",
+    "failed": "That didn't work. Please try again.",
+    "notActive": "Your account needs to be approved before you can comment.",
+    "loginToJoin": "Log in with an approved volunteer account to ask questions and see the conversation."
+  },
+  "messaging": {
+    "title": "Messages",
+    "writeToCoordinators": "Write to coordinators",
+    "newLead": "Ask a question or tell us anything. A coordinator will reply here — usually within a day.",
+    "start": "Start conversation",
+    "topic": "Topic",
+    "topicPlaceholder": "e.g. Question about Saturday's exam",
+    "inboxes": "Inboxes",
+    "myConversations": "My conversations",
+    "supportInbox": "Coordinators' inbox",
+    "coordinators": "Coordinators",
+    "empty": "No messages yet.",
+    "inboxEmpty": "No messages from volunteers yet.",
+    "unread": "{count} new",
+    "thread": "Messages in this conversation",
+    "startHint": "Write your first message below.",
+    "you": "You",
+    "write": "Write a message",
+    "send": "Send",
+    "allMessages": "All messages",
+    "conversation": "Conversation",
+    "coordinator": "Coordinator",
+    "someone": "Member",
+    "messagePerson": "Send a message"
+  },
+  "announce": {
+    "title": "Announcements",
+    "lead": "Send a message to a chosen group of volunteers. You'll always see who will receive it before sending.",
+    "audience": "Who should receive it",
+    "audienceHint": "Leave everything empty to reach all active volunteers.",
+    "districts": "Districts",
+    "languages": "Languages",
+    "kinds": "Kinds of help",
+    "tags": "Tags",
+    "interestedIn": "Volunteers who offered to help with",
+    "previewAudience": "Preview recipients",
+    "recipients": "{count, plural, =0 {No recipients} =1 {1 recipient} other {# recipients}}",
+    "message": "Message",
+    "subject": "Title",
+    "body": "Message",
+    "useTemplate": "Use a friendly template",
+    "channels": "How to send",
+    "inAppAlways": "Always shown in the app.",
+    "email": "Email",
+    "emailHint": "Limited by the free email quota per day.",
+    "push": "Phone notification",
+    "channel": {
+      "in_app": "In the app",
+      "email": "Email",
+      "push": "Phone notification"
+    },
+    "review": "Review and send",
+    "confirmTitle": "Send this announcement?",
+    "confirmBody": "Please check the audience and message. It can't be unsent.",
+    "sendNow": "{count, plural, =1 {Send to 1 person} other {Send to # people}}",
+    "sent": "{count, plural, =1 {Sent to 1 person.} other {Sent to # people.}}",
+    "history": "Recently sent",
+    "noHistory": "Nothing sent yet.",
+    "template": "Your support can make a meaningful difference in someone's life. We have an upcoming requirement in your area and would be grateful if you could take a look.",
+    "notifyMatching": "Notify volunteers nearby",
+    "notifyTitle": "Notify matching volunteers?",
+    "notifyBody": "Active volunteers whose places, kinds of help and languages match this request will be told about it — each person only once.",
+    "notified": "{count, plural, =0 {Everyone has already been told.} =1 {1 volunteer notified.} other {# volunteers notified.}}"
+  },
+  "push": {
+    "turnOn": "Turn on phone notifications",
+    "turnOff": "Turn off",
+    "on": "Phone notifications are on for this device.",
+    "offHint": "Get a notification on this phone when someone near you needs help or when you're chosen.",
+    "enabled": "Phone notifications are on.",
+    "disabled": "Phone notifications are off for this device.",
+    "failed": "Couldn't turn on notifications. Please try again.",
+    "denied": "Notifications are blocked for this site. To allow them, open your browser's site settings and allow notifications, then come back.",
+    "unsupported": "This browser can't show notifications. You'll still see everything in the app and by email.",
+    "test": "Send a test",
+    "testTitle": "Agathiran test notification",
+    "testBody": "Notifications are working. Thank you!",
+    "testSent": "Test sent — check your notifications."
   }
 }

@@ -1,6 +1,6 @@
 # Project progress
 
-_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 2 complete).
+_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 5 complete).
 
 ## Reference
 
@@ -79,7 +79,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Local dev note**: analytics/vector and edge-runtime containers are disabled in `supabase/config.jsonc` (not used; saves ~0.9 GB RAM). Stop everything with `pnpm supabase stop` when not developing.
 
-## Phase 4 — Volunteer workflow ✅ (not yet committed)
+## Phase 4 — Volunteer workflow ✅
 
 **Built**
 - Migration `20261216000100_phase4_volunteer_workflow.sql` (see DATABASE_SCHEMA.md): race-safe allocation, interests per date, kind "not selected" handling that keeps volunteers in the pool, withdrawals with late-withdrawal urgent alerts, outside assignments, completion confirmation, matching suggestions with reliability, contact sharing only after acceptance, `run_lifecycle` every 30 min via pg_cron.
@@ -92,11 +92,29 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified in a browser**: approving/declining a withdrawal, outside assignments, completion panel (all covered by database tests).
 
-## Next: Phase 5 — Communication (comments, mentions, messaging, notification centre, email, web push, WhatsApp sharing polish)
+## Phase 5 — Communication ✅ (not yet committed)
 
-Request creation (manual, multi-date, dynamic fields per category), voice dictation, WhatsApp-text / screenshot / PDF extraction with Gemini (Zod-validated JSON, review before save) and the v1 rule-based parser as fallback, drafts / preview / publish / unpublish / archive / duplicate, poster designer (client-side PNG/PDF, QR, Tamil), public request listing filters and detail page.
+**Built**
+- Migration `20261217000100_phase5_communication.sql` (see DATABASE_SCHEMA.md).
+- Notification centre (`/notifications`) + header bell with live unread count; every notification type written in English and Tamil from templates (rendered in each person's language, never stored as fixed text).
+- Delivery: dispatcher (claims each row once, per-type channel rules + preferences, daily email budget), email providers Brevo / Resend / Mailpit (local) / console, Web Push (VAPID, dead subscriptions revoked), delivery logs, email-failure alerts, provider webhook, cron safety net every minute.
+- Comments on request pages: threads, replies, @mentions with suggestions, edit/delete, phone numbers and emails hidden automatically, coordinator badge.
+- Messaging: volunteers write to the coordinators' shared inbox; staff can message any person; live updates.
+- Announcements (`/admin/announcements`): audience filters, recipient preview, in-app + email + push, friendly template, history, password re-check, duplicate-send guard. "Notify volunteers nearby" on published requests.
+- Reminders the day before and 2 hours before an assignment.
+- Settings → Phone notifications (permission only on tap, test send, turn off), iPhone Add-to-Home-Screen guide, Android install button.
 
-Later phases: 4 interest & allocation (locking RPCs, lifecycle cron), 5 communication & notifications, 6 analytics & engagement, 7 polish/audits.
+**Verified**: typecheck, lint, production build; 70 unit + 87 pgTAP tests (16 new: masking, mentions, private-conversation access, announcement audience and duplicate guard, matching, reminders…). Browser (phone size, Tamil): notify nearby → in-app notification in Tamil + email in Mailpit; comment with a phone number → masked, coordinator gets a mention; conversation with coordinators → reply arrives live.
+
+**Fixed during testing**: `web-push` import (no default export in v4); CSP blocked the local `ws://` realtime socket; live updates silently missing (channels joined before the login session loaded → now `subscribeToChanges()` waits for it, unique channel names); phone masking missed "98765 43210".
+
+**Not yet verified**: real phone push (this test browser blocks notifications — please try Settings → Phone notifications on Android and on an iPhone from the Home Screen); Brevo in production (needs account + domain); announcement composer end-to-end in a browser (covered by database tests).
+
+## Next: Phase 6 — Analytics & engagement
+
+Dashboards (requests, fill rates, volunteer activity, districts), engagement levels computed on a schedule, suspicious-activity flags, CSV exports (`reports.export`), impact numbers on the landing page.
+
+Later: Phase 7 polish (nonce CSP, Lighthouse/accessibility audits, v1 data migration if wanted).
 
 ## Environment / credentials status
 
@@ -106,8 +124,8 @@ Later phases: 4 interest & allocation (locking RPCs, lifecycle cron), 5 communic
 | Hosted Supabase project | **Needed** — URL, anon key, service-role key, DB password (for `supabase db push`) |
 | Gemini API key | Needed in Phase 3 |
 | Cloudflare R2 | Needed in Phase 3 (posters) — account id, access key, secret, bucket, public URL |
-| Email provider | Brevo account recommended (Phase 5; also Supabase SMTP before launch) |
-| VAPID keys | Generated locally in Phase 5 |
+| Email provider | Local: Mailpit. Production: Brevo account + verified domain needed (also used as Supabase SMTP) |
+| VAPID keys | Local keys in `.env.local`; generate new ones for production |
 
 ## Open questions for the trust
 

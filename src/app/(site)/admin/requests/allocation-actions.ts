@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/auth/session";
 import { guarded } from "@/lib/actions/guard";
 import type { ActionResult } from "@/lib/actions/result";
+import { triggerDispatch } from "@/lib/notify/trigger";
 import { workflowErrorKey } from "@/lib/actions/workflow-errors";
 
 const uuid = z.guid();
@@ -23,6 +24,7 @@ export async function allocateAction(input: unknown): Promise<ActionResult> {
     const supabase = await createClient();
     const { error } = await supabase.rpc("allocate_volunteer", { p_date: p.dateId, p_volunteer: p.volunteerId, p_backup: p.backup });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh();
     return { ok: true };
   });
@@ -35,6 +37,7 @@ export async function cancelAllocationAction(input: unknown): Promise<ActionResu
     const supabase = await createClient();
     const { error } = await supabase.rpc("cancel_allocation", { p_allocation: p.allocationId, p_reason: p.reason || undefined });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh();
     return { ok: true };
   });
@@ -59,6 +62,7 @@ export async function recordExternalAction(input: unknown): Promise<ActionResult
       p_notes: p.notes || undefined,
     });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh();
     return { ok: true };
   });
@@ -70,6 +74,7 @@ export async function cancelExternalAction(id: string): Promise<ActionResult> {
     const supabase = await createClient();
     const { error } = await supabase.rpc("cancel_external_assignment", { p_id: uuid.parse(id) });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh();
     return { ok: true };
   });
@@ -82,6 +87,7 @@ export async function decideWithdrawalAction(input: unknown): Promise<ActionResu
     const supabase = await createClient();
     const { error } = await supabase.rpc("decide_withdrawal", { p_withdrawal: p.withdrawalId, p_approve: p.approve, p_note: p.note || undefined });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh();
     return { ok: true };
   });
@@ -108,6 +114,7 @@ export async function confirmCompletionAction(input: unknown): Promise<ActionRes
       p_people_helped: p.peopleHelped ?? undefined,
     });
     if (error) return { ok: false, error: workflowErrorKey(error) };
+    triggerDispatch();
     refresh(p.requestId);
     revalidatePath(`/admin/requests/${p.requestId}`);
     return { ok: true };

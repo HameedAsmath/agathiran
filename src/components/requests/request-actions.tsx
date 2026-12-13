@@ -13,6 +13,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/native-select";
 import { useAdminAction } from "@/components/admin/use-sensitive-action";
 import { ShareButtons } from "./share-buttons";
+import { NotifyMatching } from "./notify-matching";
 
 type Action = "publish" | "unpublish" | "cancel" | "archive" | "restore";
 
@@ -126,7 +127,12 @@ export function RequestActions({
         ) : null}
       </div>
 
-      {status === "published" || published ? <ShareButtons url={publicUrl} title={title} /> : null}
+      {status === "published" || published ? (
+        <div className="flex flex-wrap gap-2">
+          {can.publish ? <NotifyMatching requestId={id} /> : null}
+          <ShareButtons url={publicUrl} title={title} />
+        </div>
+      ) : null}
 
       <Dialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <DialogContent closeLabel={tc("close")}>

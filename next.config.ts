@@ -5,6 +5,13 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).host : "";
+// Local Supabase runs on plain http, so realtime uses ws:// there; production is always https/wss.
+const supabaseInsecure = supabaseUrl.startsWith("http://");
+const supabaseConnect = supabaseHost
+  ? supabaseInsecure
+    ? `http://${supabaseHost} ws://${supabaseHost}`
+    : `https://${supabaseHost} wss://${supabaseHost}`
+  : "";
 const r2PublicHost = process.env.NEXT_PUBLIC_R2_PUBLIC_URL
   ? new URL(process.env.NEXT_PUBLIC_R2_PUBLIC_URL).host
   : "";
@@ -21,7 +28,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseHost ? `https://${supabaseHost}` : ""} ${r2PublicHost ? `https://${r2PublicHost}` : ""}`.trim(),
   "font-src 'self' data:",
-  `connect-src 'self' ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}`.trim(),
+  `connect-src 'self' ${supabaseConnect}`.trim(),
   "media-src 'self' blob:",
   "worker-src 'self'",
   "manifest-src 'self'",

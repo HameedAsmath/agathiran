@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { NotificationPrefsForm } from "@/components/volunteer/notification-prefs-form";
 import { DisplaySettingsMenu, LanguageToggle } from "@/components/layout/preferences-menu";
 import { COMFORT_COOKIE } from "@/lib/preferences";
+import { PushSetup } from "@/components/pwa/push-setup";
+import { publicEnv } from "@/lib/env";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -42,6 +44,12 @@ export default async function SettingsPage() {
           <LanguageToggle />
           <DisplaySettingsMenu comfort={comfort} />
         </div>
+      </section>
+      <section aria-labelledby="push-title" className="space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
+        <h2 id="push-title" className="font-sans text-xl font-semibold">
+          {t("phoneNotifications")}
+        </h2>
+        <PushSetup vapidKey={publicEnv().NEXT_PUBLIC_VAPID_PUBLIC_KEY} />
       </section>
       <section aria-labelledby="notif-title" className="space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
         <h2 id="notif-title" className="font-sans text-xl font-semibold">

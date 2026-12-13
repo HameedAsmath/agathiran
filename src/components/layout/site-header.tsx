@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { DisplaySettingsMenu, LanguageToggle } from "./preferences-menu";
 import { MobileNav } from "./mobile-nav";
 import { UserMenu } from "./user-menu";
+import { NotificationBell } from "./notification-bell";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 import { COMFORT_COOKIE } from "@/lib/preferences";
@@ -14,6 +16,11 @@ export async function SiteHeader() {
   const t = await getTranslations();
   const comfort = (await cookies()).get(COMFORT_COOKIE)?.value === "large";
   const user = isSupabaseConfigured() ? await getCurrentUser() : null;
+  let unread = 0;
+  if (user) {
+    const { count } = await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null);
+    unread = count ?? 0;
+  }
 
   const links = [
     { href: "/#about", label: t("nav.about") },
@@ -53,6 +60,7 @@ export async function SiteHeader() {
           <div className="hidden sm:block">
             <DisplaySettingsMenu comfort={comfort} />
           </div>
+          {user ? <NotificationBell userId={user.id} initial={unread} /> : null}
           {user ? (
             <UserMenu name={user.fullName || user.email || ""} isStaff={user.isStaff} />
           ) : (

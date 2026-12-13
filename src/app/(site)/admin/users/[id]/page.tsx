@@ -11,6 +11,7 @@ import { getAvatarUrl } from "@/lib/data/avatar";
 import { StatusBadge } from "@/components/admin/badges";
 import { ApproveButton, StatusActions } from "@/components/admin/user-actions";
 import { DocumentReview, RoleManager, TagEditor } from "@/components/admin/user-editors";
+import { StartConversation } from "@/components/messages/start-conversation";
 import { Badge } from "@/components/ui/badge";
 import { telLink } from "@/lib/utils";
 
@@ -132,6 +133,9 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             )}
           </div>
         </div>
+        {can(me, "messages.send") && !isSelf && profile.account_status === "active" ? (
+          <StartConversation withUserId={id} label={t("messaging.messagePerson")} />
+        ) : null}
         {profile.account_status === "pending" && can(me, "users.approve") && !isSelf ? (
           <ApproveButton userId={id} name={profile.full_name || profile.email || ""} size="default" />
         ) : null}

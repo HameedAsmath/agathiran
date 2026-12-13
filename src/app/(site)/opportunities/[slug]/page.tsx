@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { RequestPublicView, PUBLIC_REQUEST_SELECT, type PublicRequestView } from "@/components/requests/request-public-view";
 import { TrackedShareButtons } from "@/components/requests/tracked-share";
 import { InterestPanel, type InterestState } from "@/components/requests/interest-panel";
+import { Comments, type CommentView } from "@/components/requests/comments";
+import { can } from "@/lib/auth/session";
 import { formatDateRange, formatTime } from "@/lib/format";
 
 async function load(slug: string): Promise<PublicRequestView | null> {
@@ -66,6 +68,37 @@ export default async function OpportunityDetail({ params }: { params: Promise<{ 
     });
   }
 
+  // Comments are visible to active members only (never to anonymous visitors).
+  let comments: CommentView[] = [];
+  if (user?.status === "active") {
+    const supabase = await createClient();
+    const { data: rows } = await supabase
+      .from("request_comments")
+      .select("id, parent_id, author_id, body, created_at, edited_at")
+      .eq("request_id", r.id)
+      .is("deleted_at", null)
+      .order("created_at")
+      .limit(200);
+    const authorIds = [...new Set((rows ?? []).map((c) => c.author_id))];
+    const { data: people } = authorIds.length
+      ? await supabase.from("member_directory").select("id, display_name, is_staff").in("id", authorIds)
+      : { data: [] };
+    const fmt = new Intl.DateTimeFormat(locale === "ta" ? "ta-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+    comments = (rows ?? []).map((c) => {
+      const who = people?.find((p) => p.id === c.author_id);
+      return {
+        id: c.id,
+        parentId: c.parent_id,
+        authorId: c.author_id,
+        authorName: who?.display_name ?? t("comments.someone"),
+        authorIsStaff: Boolean(who?.is_staff),
+        body: c.body,
+        when: fmt.format(new Date(c.created_at)),
+        edited: Boolean(c.edited_at),
+      };
+    });
+  }
+
   const url = `${publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/opportunities/${r.slug}`;
   const coordinator = getCoordinators()[0];
 
@@ -75,6 +108,12 @@ export default async function OpportunityDetail({ params }: { params: Promise<{ 
         <ArrowLeft className="size-4" aria-hidden="true" /> {t("opportunities.back")}
       </Link>
       <RequestPublicView r={r} locale={locale} languages={reference.languages} />
+
+      {user?.status === "active" ? (
+        <Comments requestId={r.id} slug={r.slug} comments={comments} me={user.id} canModerate={can(user, "comments.moderate")} />
+      ) : (
+        <p className="rounded-2xl border border-dashed p-4 text-muted-foreground">{t("comments.loginToJoin")}</p>
+      )}
 
       <section aria-labelledby="share-title" className="space-y-3 rounded-2xl border bg-card p-5">
         <h2 id="share-title" className="font-sans text-lg font-semibold">

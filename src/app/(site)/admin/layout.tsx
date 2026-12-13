@@ -8,6 +8,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items: AdminNavItem[] = [
     { href: "/admin", key: "overview", icon: "overview" },
     ...(can(user, "requests.view_all") || can(user, "requests.create") ? [{ href: "/admin/requests", key: "requests", icon: "requests" as const }] : []),
+    ...(can(user, "messages.send") ? [{ href: "/messages?inbox=support", key: "inbox", icon: "inbox" as const }] : []),
+    ...(can(user, "messages.bulk") ? [{ href: "/admin/announcements", key: "announcements", icon: "announcements" as const }] : []),
     ...(can(user, "users.view") || can(user, "volunteers.view") ? [{ href: "/admin/users", key: "users", icon: "users" as const }] : []),
     ...(user.isSuperAdmin ? [{ href: "/admin/users?staff=1", key: "admins", icon: "admins" as const }] : []),
     ...(can(user, "documents.verify") ? [{ href: "/admin/verification", key: "verification", icon: "verification" as const }] : []),

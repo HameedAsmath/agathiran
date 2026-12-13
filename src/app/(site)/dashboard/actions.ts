@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { ActionResult } from "@/lib/actions/result";
+import { triggerDispatch } from "@/lib/notify/trigger";
 import { workflowErrorKey } from "@/lib/actions/workflow-errors";
 
 const schema = z.object({ allocationId: z.guid(), reason: z.string().trim().max(500).optional() });
@@ -17,6 +18,7 @@ export async function respondAllocationAction(input: unknown, accept: boolean): 
   const supabase = await createClient();
   const { error } = await supabase.rpc("respond_allocation", { p_allocation: p.data.allocationId, p_accept: accept, p_reason: p.data.reason || undefined });
   if (error) return { ok: false, error: workflowErrorKey(error) };
+  triggerDispatch();
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -29,6 +31,7 @@ export async function requestWithdrawalAction(input: unknown): Promise<ActionRes
   const supabase = await createClient();
   const { error } = await supabase.rpc("request_withdrawal", { p_allocation: p.data.allocationId, p_reason: p.data.reason || undefined });
   if (error) return { ok: false, error: workflowErrorKey(error) };
+  triggerDispatch();
   revalidatePath("/dashboard");
   return { ok: true };
 }

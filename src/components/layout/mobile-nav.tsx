@@ -60,6 +60,11 @@ export function MobileNav({
                   {t("nav.dashboard")}
                 </Link>
               </Button>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/messages" onClick={close}>
+                  {t("nav.messages")}
+                </Link>
+              </Button>
               {isStaff ? (
                 <Button asChild size="lg" variant="outline">
                   <Link href="/admin" onClick={close}>

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requirePermission, getCurrentUser, AuthorizationError } from "@/lib/auth/session";
 import { guarded, pgErrorKey } from "@/lib/actions/guard";
 import type { ActionResult } from "@/lib/actions/result";
+import { triggerDispatch } from "@/lib/notify/trigger";
 
 const uuid = z.guid();
 
@@ -24,6 +25,7 @@ export async function approveVolunteerAction(userId: string): Promise<ActionResu
     const supabase = await createClient();
     const { error } = await supabase.rpc("approve_volunteer", { p_user: id });
     if (error) return { ok: false, error: pgErrorKey(error) };
+    triggerDispatch();
     revalidatePath("/admin", "layout");
     return { ok: true };
   });

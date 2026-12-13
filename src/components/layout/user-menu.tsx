@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LayoutDashboard, LogOut, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { LayoutDashboard, LogOut, MessageCircle, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { logoutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
@@ -53,6 +53,11 @@ export function UserMenu({ name, isStaff }: { name: string; isStaff: boolean }) 
             </Link>
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href="/messages">
+            <MessageCircle aria-hidden="true" /> {t("nav.messages")}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/profile">
             <UserRound aria-hidden="true" /> {t("nav.profile")}
