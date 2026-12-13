@@ -96,6 +96,8 @@ export function ImportPanel({ onExtracted }: { onExtracted: (r: ExtractResult, s
           type="file"
           className="sr-only"
           id="import-file"
+          tabIndex={-1}
+          aria-label={t("attach")}
           accept="image/jpeg,image/png,image/webp,application/pdf"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />

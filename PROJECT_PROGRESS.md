@@ -1,6 +1,6 @@
 # Project progress
 
-_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 6 complete).
+_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 7 complete).
 
 ## Reference
 
@@ -110,7 +110,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified**: real phone push (this test browser blocks notifications — please try Settings → Phone notifications on Android and on an iPhone from the Home Screen); Brevo in production (needs account + domain); announcement composer end-to-end in a browser (covered by database tests).
 
-## Phase 6 — Analytics & engagement ✅ (not yet committed)
+## Phase 6 — Analytics & engagement ✅
 
 **Built**
 - Migration `20261218000100_phase6_analytics.sql` (see DATABASE_SCHEMA.md).
@@ -129,9 +129,25 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified**: threshold settings save + recalculation in a browser (database function tested); flag review dialog in a browser (database function tested).
 
-## Next: Phase 7 — Polish & production readiness
+## Phase 7 — Polish & production readiness ✅ (not yet committed)
 
-Accessibility audit (axe + keyboard + screen reader in Tamil), responsive pass, Lighthouse, nonce-based CSP, performance (indexes for large tables, caching reference data), error/empty states, production deployment rehearsal, v1 data migration if wanted.
+**Built / fixed**
+- **Security:** nonce-based Content Security Policy per request (no `'unsafe-inline'`/`'unsafe-eval'` for scripts in production); Postgres rate limits enforced by triggers on comments, messages, conversations, offers, flags, push subscriptions, shares, activity and exports (migration `20261219000100_phase7_hardening.sql`); friendly "please wait" errors; `pnpm audit` clean.
+- **Accessibility:** axe-core audit of ~25 pages (public, volunteer, admin; EN/TA; light/dark) — fixed toast contrast, unlabeled file input, nested main landmark; theme-aware toasts. Reflow at 320 px (200% zoom) with Tamil + Easy view — fixed long Tamil headings, non-wrapping button rows, toggle labels, selects. "Larger text" became **Easy view** (bigger text/buttons, more spacing, underlined links, larger checkboxes, no animation/decoration).
+- **Error handling:** bilingual `global-error` (works even when the layout fails), error pages use `retry()` (re-fetches), admin loading screen, real 404 status for missing pages.
+- **Performance:** index review — added indexes for requests by creator, share events, open flags, completion dates.
+- **Docs:** SECURITY (CSP, rate-limit table, review), DEPLOYMENT (production readiness checklist, backups), PWA_SETUP, README (accessibility, production preview).
+
+**Verified**: lint, typecheck, production build; 78 unit + 114 pgTAP tests on a freshly reset database; browser audits above; nonce CSP in the dev server (all framework scripts carry the nonce, no violations, language switch works).
+
+**Not yet verified**: production-server run (strict CSP without dev allowances, service worker install, offline page) — needs the `prod` preview approved on the computer; real phone push; Lighthouse scores; screen-reader pass with TalkBack/VoiceOver in Tamil (recommended before launch, with a real user).
+
+## Next steps (after Phase 7)
+
+- Hosted Supabase project + production deployment (follow DEPLOYMENT.md checklist).
+- Brevo account and verified domain; Gemini key for AI reading.
+- Optional: migrate v1 volunteers/requests.
+- Real-user testing with volunteers and coordinators (Tamil, elderly users, screen readers).
 
 ## Environment / credentials status
 

@@ -8,6 +8,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { triggerDispatch } from "@/lib/notify/trigger";
 
 function errKey(error: { code?: string; message?: string }) {
+  if (error.code === "RL429") return "rateLimited";
   if (error.code === "42501") return error.message === "not_active" ? "wf_not_active" : "notAllowed";
   return "generic";
 }

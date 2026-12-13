@@ -118,7 +118,7 @@ export function ToggleRow({
       >
         {checked ? <Check className="size-3.5" strokeWidth={3} /> : null}
       </span>
-      <span className="flex flex-col">
+      <span className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
         <span className="font-medium">{label}</span>
         {description ? <span className="text-sm text-muted-foreground">{description}</span> : null}
       </span>

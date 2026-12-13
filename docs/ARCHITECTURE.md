@@ -79,3 +79,7 @@ docs/
 - Server Actions return `ActionResult` with **translation keys**, never raw DB/provider messages (`authErrorKey`).
 - `app/error.tsx` boundary logs only the digest and shows a friendly retry.
 - Broken sessions (valid token, missing profile) are cleared by `/auth/signout` instead of looping.
+
+## Request pipeline (Phase 7)
+
+`src/proxy.ts` runs on every page request: it creates a per-request CSP nonce (`src/lib/security/csp.ts`), refreshes the Supabase session, records a visit at most every 15 minutes, applies optimistic route protection and the 12-hour staff session limit. Pages, Server Actions and RLS still re-check permissions — the proxy is not the authorization boundary. Database triggers enforce rate limits so they hold for every path into the data.

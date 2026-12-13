@@ -20,5 +20,6 @@ export function workflowErrorKey(error: { code?: string; message?: string } | nu
   if (hit) return `wf_${hit}`;
   if (error.code === "42501") return "notAllowed";
   if (error.code === "P0002") return "notFound";
+  if (error.code === "RL429") return "rateLimited";
   return "generic";
 }

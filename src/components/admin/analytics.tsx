@@ -62,9 +62,9 @@ export function BarList({
       {items.map((i) => {
         const row = (
           <>
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <span className="font-medium">{i.label}</span>
-              <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
+              <span className="text-sm tabular-nums text-muted-foreground">
                 <span className="font-semibold text-foreground">{i.value}</span> {valueLabel}
                 {secondaryLabel && i.secondary !== undefined ? ` · ${i.secondary} ${secondaryLabel}` : ""}
               </span>

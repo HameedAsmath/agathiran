@@ -15,11 +15,10 @@
 - `OfflineBanner` announces offline/online state (`role="status"`).
 - `sw.js` is served with `Cache-Control: no-cache` so updates roll out promptly.
 
-## Coming next
+## Added later
 
-- Install prompt (`beforeinstallprompt`) for Android/desktop, shown only after meaningful engagement.
-- iPhone install guide (Share → Add to Home Screen) with illustrations; notification enable step afterwards.
-- Safe form-draft persistence (onboarding drafts in `onboarding_drafts`, plus local draft for request forms).
+- **Phase 5:** Settings → Phone notifications: permission only after a tap; iPhone 3-step "Add to Home Screen" guide when opened in Safari; Android/desktop **Install the app** button from `beforeinstallprompt`.
+- **Phase 7:** the cached `/offline` page is stored together with its own security-policy header, so its nonce stays consistent when shown offline. The proxy now also runs on `/offline`.
 
 ## Testing
 

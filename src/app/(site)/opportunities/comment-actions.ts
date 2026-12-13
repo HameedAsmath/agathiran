@@ -27,7 +27,7 @@ export async function postCommentAction(input: unknown): Promise<ActionResult> {
     p_parent: p.data.parentId ?? undefined,
     p_mentions: p.data.mentions,
   });
-  if (error) return { ok: false, error: error.code === "42501" ? "wf_not_active" : error.message === "not_open" ? "wf_not_open" : "generic" };
+  if (error) return { ok: false, error: error.code === "RL429" ? "rateLimited" : error.code === "42501" ? "wf_not_active" : error.message === "not_open" ? "wf_not_open" : "generic" };
   triggerDispatch();
   revalidatePath(`/opportunities/${p.data.slug}`);
   return { ok: true };
@@ -40,7 +40,7 @@ export async function editCommentAction(input: unknown): Promise<ActionResult> {
   if (!p.success) return { ok: false, error: "commentInvalid" };
   const supabase = await createClient();
   const { error } = await supabase.rpc("edit_comment", { p_comment: p.data.id, p_body: p.data.body ?? undefined, p_delete: p.data.remove });
-  if (error) return { ok: false, error: error.code === "42501" ? "notAllowed" : "generic" };
+  if (error) return { ok: false, error: error.code === "RL429" ? "rateLimited" : error.code === "42501" ? "notAllowed" : "generic" };
   revalidatePath(`/opportunities/${p.data.slug}`);
   return { ok: true };
 }

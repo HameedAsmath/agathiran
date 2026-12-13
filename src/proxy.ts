@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isStaffSessionExpired, STAFF_SESSION_MAX_HOURS, type AppClaims } from "@/lib/auth/claims";
+import { buildCsp, createNonce } from "@/lib/security/csp";
 
 /**
  * Proxy (formerly "middleware"):
@@ -21,7 +22,25 @@ export async function proxy(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return NextResponse.next({ request });
 
-  let response = NextResponse.next({ request });
+  // Per-request nonce CSP: Next.js reads it from the request header and tags its own scripts.
+  const nonce = createNonce();
+  const csp = buildCsp({
+    nonce,
+    isDev: process.env.NODE_ENV === "development",
+    supabaseUrl: url,
+    r2PublicUrl: process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
+  });
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  const forward = () => {
+    // Keep refreshed auth cookies in what the page sees.
+    requestHeaders.set("cookie", request.headers.get("cookie") ?? "");
+    const r = NextResponse.next({ request: { headers: requestHeaders } });
+    r.headers.set("Content-Security-Policy", csp);
+    return r;
+  };
+  let response = forward();
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -30,7 +49,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = forward();
         for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
       },
     },
@@ -87,6 +106,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except static files, images, the service worker and the manifest.
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|images/|offline|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/|images/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

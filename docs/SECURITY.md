@@ -20,16 +20,40 @@
 | Offline "fake success" | Service worker never intercepts non-GET requests; offline banner explains state |
 | Cached personal data | Service worker caches only `/_next/static/*`, icons and `/offline` |
 
-## Headers (next.config.ts)
+## Headers
 
-CSP, HSTS (2 years, preload), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (microphone allowed for self only — voice onboarding), `X-Frame-Options: DENY`, `poweredByHeader: false`.
-
-**Known gap:** CSP allows `'unsafe-inline'` for scripts because Next.js injects inline bootstrap scripts. Moving to a nonce-based CSP (generated in `proxy.ts`) is planned for Phase 7.
+- **Content-Security-Policy** — built per request in `src/proxy.ts` (`src/lib/security/csp.ts`): a fresh 128-bit nonce, `script-src 'self' 'nonce-…' 'strict-dynamic'` (no `'unsafe-inline'`, no `'unsafe-eval'` in production), `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, `connect-src` limited to the app and Supabase (`wss://` for Realtime), `upgrade-insecure-requests`. Next.js tags its own scripts with the nonce; `next-themes` receives it through `Providers`. Styles keep `'unsafe-inline'` because inline style *attributes* (progress bars, Radix, Framer Motion) cannot carry a nonce — style injection is far lower risk than script injection.
+- **Static headers** (`next.config.ts`): HSTS (2 years, preload), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (microphone for self only — voice onboarding), `X-Frame-Options: DENY`, `poweredByHeader: false`.
+- Every page is rendered per request (needed for the nonce). Missing pages answer a real **404** (no streaming loading screen on public pages, which would turn 404s into 200s).
 
 ## Rate limiting
 
-- Auth endpoints: Supabase Auth's built-in limits (emails/hour, sign-in attempts) — tune in Dashboard → Auth → Rate Limits.
-- App endpoints that cost money/quota (AI extraction, bulk messaging, uploads) will use a Postgres-backed limiter (Phase 3) — serverless instances don't share memory, so in-memory limiters are not reliable.
+Postgres-backed, enforced by **triggers** (`20261219000100_phase7_hardening.sql`), so the limits apply to every path — Server Actions, RPCs and direct REST calls alike. Counters live in `private.rate_limits` (not reachable through the API) and are cleaned up nightly. Super Admins and scheduled jobs are never limited. Errors surface as `errors.rateLimited` ("Too many attempts. Please wait a minute and try again.").
+
+| What | Limit |
+|---|---|
+| Comments | 20 per 10 minutes |
+| Messages | 60 per 10 minutes |
+| New conversations | 10 per hour |
+| Offers to help (create/update) | 40 per hour |
+| Suspicious-user flags | 30 per hour |
+| Phone-notification subscriptions | 10 per hour |
+| Request shares | 60 per hour |
+| Activity events | 400 per hour |
+| CSV exports | 20 per hour (plus password re-check, audited) |
+| AI reading (Gemini) | daily per-user and total quotas (`ai.daily_limit_*`) |
+| Sign-in, sign-up, password emails | Supabase Auth limits — tune in Dashboard → Auth → Rate Limits |
+
+In-memory limiters are deliberately not used: serverless instances don't share memory.
+
+## Security review (Phase 7)
+
+- `pnpm audit --prod`: no known vulnerabilities (December 2026).
+- Every `"use server"` action checks the session/permission on the server (`requireUser` / `requirePermission` / `guarded`) and validates input with Zod; sensitive actions (role changes, archive, announcements, exports, thresholds) require a sign-in within 15 minutes.
+- Server-only secrets (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `VAPID_PRIVATE_KEY`, `BREVO_API_KEY`, `RESEND_API_KEY`, `CRON_SECRET`, `EMAIL_WEBHOOK_SECRET`, `R2_*`) are read only in `import "server-only"` modules and never use the `NEXT_PUBLIC_` prefix.
+- Job and webhook endpoints use constant-time secret comparison (`timingSafeEqual`).
+- CSV exports neutralise spreadsheet formulas (`=`, `+`, `-`, `@`) and include emails only with `volunteers.view_contact`.
+- Error pages never show raw errors; the root `global-error` page is bilingual and works even if the layout fails.
 
 ## Privacy principles
 

@@ -125,7 +125,7 @@ export default async function DashboardPage() {
 
       {/* Shortcuts */}
       <nav aria-label={t("dashboard.shortcuts")}>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-4">
           {[
             { href: "/notifications", icon: Bell, label: t("dashboard.link.notifications"), badge: unread ?? 0 },
             { href: "/messages", icon: MessageSquare, label: t("dashboard.link.messages"), badge: 0 },
@@ -135,7 +135,7 @@ export default async function DashboardPage() {
             <li key={l.href}>
               <Link href={l.href} className="flex min-h-14 items-center gap-2 rounded-xl border bg-card px-3 py-2 font-medium hover:bg-secondary">
                 <l.icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="flex-1 leading-tight">{l.label}</span>
+                <span className="min-w-0 flex-1 leading-tight [overflow-wrap:anywhere]">{l.label}</span>
                 {l.badge ? (
                   <span className="rounded-full bg-accent px-2 text-xs font-bold leading-5 text-accent-foreground">
                     {l.badge}

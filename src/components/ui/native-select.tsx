@@ -8,7 +8,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, React.ComponentP
   ref,
 ) {
   return (
-    <div className="relative">
+    <div className="relative min-w-0 max-w-full">
       <select
         ref={ref}
         data-slot="input"

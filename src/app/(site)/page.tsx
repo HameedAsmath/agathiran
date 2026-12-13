@@ -51,6 +51,7 @@ export default async function LandingPage() {
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <div
           aria-hidden="true"
+          data-decorative
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,var(--color-primary-soft),transparent_60%)]"
         />
         <div className="container-page relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
@@ -285,7 +286,7 @@ export default async function LandingPage() {
             {coordinators.map((c) => (
               <li key={c.phone} className="flex flex-col gap-3 rounded-xl border bg-card p-5 sm:flex-row sm:items-center">
                 <p className="flex-1 text-lg font-semibold">{c.name}</p>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline">
                     <a href={telLink(c.phone)}>
                       <Phone aria-hidden="true" /> {t("landing.contactCall", { name: c.name })}

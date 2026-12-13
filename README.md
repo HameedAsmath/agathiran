@@ -57,6 +57,15 @@ Create the first Super Admin with [`supabase/bootstrap_super_admin.sql`](supabas
 | `pnpm db:types` | Regenerate `src/types/database.ts` from the local schema |
 | `pnpm check` | typecheck + lint + unit tests |
 
+To try the production build locally (service worker, strict security policy): `pnpm build && pnpm start -p 3002`.
+
+## Accessibility
+
+- Target: WCAG 2.2 AA. Every page passes an automated axe-core audit (WCAG 2.0–2.2 A/AA + best practice) in English and Tamil, light and dark (Phase 7).
+- Pages reflow without sideways scrolling at 320 px wide (= 200% zoom), including Tamil and Easy view.
+- **Easy view** (Display settings): larger text and buttons, more spacing, underlined links, larger checkboxes, no animations or decorative effects.
+- Keyboard-first: visible focus rings, skip link, accessible dialogs (Radix), toasts announced politely, no hover-only functions, every voice flow has a typing alternative.
+
 ## Documentation
 
 - [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) — what's done, what's next (read this first when resuming)

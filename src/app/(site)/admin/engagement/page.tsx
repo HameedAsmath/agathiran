@@ -126,7 +126,7 @@ export default async function EngagementPage({ searchParams }: { searchParams: P
           <label htmlFor="sort" className="sr-only">
             {t("engagement.sortLabel")}
           </label>
-          <NativeSelect id="sort" name="sort" defaultValue={f.sort} className="w-auto">
+          <NativeSelect id="sort" name="sort" defaultValue={f.sort} className="w-full">
             {REPORT_SORTS.map((s) => (
               <option key={s} value={s}>
                 {t(`engagement.sort.${s}`)}
@@ -198,7 +198,7 @@ export default async function EngagementPage({ searchParams }: { searchParams: P
               </div>
             </fieldset>
           </div>
-          <div className="flex gap-2 border-t p-4">
+          <div className="flex flex-wrap gap-2 border-t p-4">
             <Button type="submit">{t("analytics.filter.apply")}</Button>
             <Button asChild variant="ghost">
               <Link href="/admin/engagement">{t("engagement.clear")}</Link>

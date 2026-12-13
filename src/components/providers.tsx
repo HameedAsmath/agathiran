@@ -1,12 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  nonce,
+}: {
+  children: React.ReactNode;
+  nonce?: string;
+}) {
   const [queryClient] = React.useState(
     () =>
       new QueryClient({
@@ -17,18 +23,33 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+      nonce={nonce}
+    >
       <QueryClientProvider client={queryClient}>
         {/* Honour the OS "reduce motion" setting for every Framer Motion animation. */}
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
-        <Toaster
-          position="top-center"
-          richColors
-          closeButton
-          toastOptions={{ duration: 6000, className: "text-base" }}
-          containerAriaLabel="Notifications"
-        />
+        <ThemedToaster />
       </QueryClientProvider>
     </ThemeProvider>
+  );
+}
+
+/** Toasts follow the app's light/dark theme (announced politely to screen readers by sonner). */
+function ThemedToaster() {
+  const { resolvedTheme } = useTheme();
+  return (
+    <Toaster
+      theme={resolvedTheme === "dark" ? "dark" : "light"}
+      position="top-center"
+      richColors
+      closeButton
+      toastOptions={{ duration: 6000, className: "text-base" }}
+      containerAriaLabel="Notifications"
+    />
   );
 }

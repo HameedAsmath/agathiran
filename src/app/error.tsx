@@ -6,7 +6,7 @@ import { LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Error boundary: friendly message, retry, never shows the raw error. */
-export default function ErrorBoundary({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorBoundary({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const t = useTranslations();
   useEffect(() => {
     // Only the digest is logged — it maps to server logs without exposing details.
@@ -18,7 +18,7 @@ export default function ErrorBoundary({ error, reset }: { error: Error & { diges
       <LifeBuoy className="size-14 text-primary" aria-hidden="true" />
       <h1 className="text-3xl font-semibold">{t("errors.errorTitle")}</h1>
       <p className="max-w-md text-lg text-muted-foreground">{t("errors.errorBody")}</p>
-      <Button size="lg" onClick={reset}>
+      <Button size="lg" onClick={() => retry()}>
         {t("common.tryAgain")}
       </Button>
     </main>

@@ -49,10 +49,11 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "Same as my device",
-    "comfort": "Larger text",
-    "comfortOn": "Larger text is on",
-    "comfortOff": "Larger text is off",
-    "displaySettings": "Display settings"
+    "comfort": "Easy view",
+    "comfortOn": "Easy view is on",
+    "comfortOff": "Easy view is off",
+    "displaySettings": "Display settings",
+    "comfortHint": "Larger text and buttons, more space, no animations"
   },
   "categories": {
     "exam_scribe": "Exam scribe",

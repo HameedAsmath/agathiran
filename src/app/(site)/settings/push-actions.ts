@@ -29,7 +29,7 @@ export async function savePushSubscriptionAction(input: unknown): Promise<Action
     platform: p.data.platform,
     user_agent: p.data.userAgent?.slice(0, 400),
   });
-  if (error) return { ok: false, error: "generic" };
+  if (error) return { ok: false, error: error.code === "RL429" ? "rateLimited" : "generic" };
   await supabase.from("notification_preferences").upsert({ user_id: user.id, push_enabled: true }, { onConflict: "user_id" });
   return { ok: true };
 }

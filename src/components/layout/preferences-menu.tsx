@@ -86,7 +86,10 @@ export function DisplaySettingsMenu({ comfort }: { comfort: boolean }) {
           }}
         >
           <Type aria-hidden="true" />
-          <span className="flex-1">{t("comfort")}</span>
+          <span className="flex-1">
+            <span className="block">{t("comfort")}</span>
+            <span className="block text-sm text-muted-foreground">{t("comfortHint")}</span>
+          </span>
           <span className="rounded-md bg-secondary px-2 py-0.5 text-sm font-semibold">{comfort ? "✓" : "—"}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

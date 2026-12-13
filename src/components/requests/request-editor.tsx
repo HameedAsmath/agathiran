@@ -349,7 +349,7 @@ export function RequestEditor({ initial, categories, districts, locations, langu
               <CopyPlus aria-hidden="true" /> {t("copyLastDay")}
             </Button>
           ) : null}
-          <div className="flex items-end gap-2">
+          <div className="flex flex-wrap items-end gap-2">
             <div>
               <label htmlFor="repeat-weeks" className="text-sm font-semibold">
                 {t("weeks")}
@@ -541,7 +541,7 @@ export function RequestEditor({ initial, categories, districts, locations, langu
         )}
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex gap-2 border-t bg-background/95 px-4 pb-safe pt-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:p-3">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap gap-2 border-t bg-background/95 px-4 pb-safe pt-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:p-3">
         <Button type="submit" size="lg" loading={saving} loadingText={t("saving")}>
           <Save aria-hidden="true" /> {values.id ? t("saveChanges") : t("saveDraft")}
         </Button>

@@ -145,6 +145,16 @@
     text-wrap: pretty;
   }
 
+  /* Grid children may shrink below their content width (prevents sideways scrolling with
+     long Tamil words at 200% zoom). Tailwind min-w-* utilities still override this. */
+  .grid > * {
+    min-width: 0;
+  }
+  /* Long Tamil words in big headings must never force sideways scrolling (WCAG 1.4.10). */
+  h1, h2, h3 {
+    overflow-wrap: anywhere;
+  }
+
   /* Highly visible keyboard focus everywhere (WCAG 2.4.7 / 2.4.13). */
   :focus-visible {
     outline: 3px solid var(--ring);
@@ -160,8 +170,36 @@
     letter-spacing: 0.01em;
   }
   html[data-comfort="large"] [data-slot="button"],
-  html[data-comfort="large"] [data-slot="input"] {
+  html[data-comfort="large"] [data-slot="input"],
+  html[data-comfort="large"] select {
     min-height: 3.5rem;
+  }
+  /* Easy view: more breathing room everywhere (Tailwind spacing scale), calmer reading. */
+  html[data-comfort="large"] {
+    --spacing: 0.275rem;
+  }
+  html[data-comfort="large"] body {
+    line-height: 1.75;
+  }
+  html[data-comfort="large"] a:not([data-slot="button"]) {
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+  }
+  html[data-comfort="large"] input[type="checkbox"],
+  html[data-comfort="large"] input[type="radio"] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  /* Reduced visual complexity: no decoration, shadows or motion. */
+  html[data-comfort="large"] [data-decorative] {
+    display: none !important;
+  }
+  html[data-comfort="large"] *,
+  html[data-comfort="large"] *::before,
+  html[data-comfort="large"] *::after {
+    box-shadow: none !important;
+    animation: none !important;
+    transition-duration: 0.001ms !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -181,5 +219,21 @@
   /* Safe area for bottom navigation on phones with home indicators. */
   .pb-safe {
     padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+}
+
+/* Toasts (sonner rich colours): darker text in light mode for ≥ 4.5:1 contrast (WCAG 1.4.3). */
+html [data-sonner-toaster][data-sonner-theme='light'] {
+  --success-text: #00661f;
+  --error-text: #a30000;
+  --warning-text: #7a4100;
+  --info-text: #004a9e;
+}
+
+/* Unlayered so it wins over Tailwind's size utilities: big headings shrink on very narrow screens. */
+@media (max-width: 400px) {
+  h1.text-3xl, h1.text-4xl, h2.text-3xl, h2.text-4xl {
+    font-size: 1.625rem;
+    line-height: 1.25;
   }
 }

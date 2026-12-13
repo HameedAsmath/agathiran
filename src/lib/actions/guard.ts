@@ -30,6 +30,8 @@ export function pgErrorKey(error: { code?: string } | null): string {
       return "duplicate";
     case "P0002":
       return "notFound";
+    case "RL429":
+      return "rateLimited";
     default:
       return "generic";
   }
