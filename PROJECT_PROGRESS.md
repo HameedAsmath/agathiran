@@ -1,0 +1,83 @@
+# Project progress
+
+_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 2 complete).
+
+## Reference
+
+- v1 (vanilla JS + Supabase, still live): https://agathiran-trust-testing.netlify.app — reviewed for flows, Tamil wording, voice questions, the no-AI request parser (`prompts.js`), poster themes and the scribe/escort guide. v2 is a fresh build; v1 data is not migrated yet (see open questions).
+- The full product brief is the source of requirements (phases 1–7).
+
+## Phase 1 — Foundation ✅
+
+**Built**
+- Next.js 16 + TS strict + Tailwind v4 + Radix/shadcn-style components, Lucide, Framer Motion (respects reduced motion).
+- Design system: teal/amber tokens (light + dark), Hind Madurai (Tamil + Latin) + Fraunces headings, focus rings, 44 px+ targets, "Larger text" comfort mode, skip link.
+- i18n: next-intl, English + Tamil, cookie locale saved to profile; Tamil falls back to English per key; parity test.
+- Supabase: 7 migrations — full normalised schema for all modules (requests with multi-date support, interests, allocations, withdrawals, external assignments, completion, comments, messaging, notifications, push, email logs, engagement, flags, alerts, posters, audit), RBAC with district scopes, RLS on every table, column grants, escalation guards, JWT claims hook, privileged RPCs, storage buckets.
+- Seed: 39 permissions, 8 roles (3 system + 5 custom examples), 7 categories with dynamic form fields, 10 languages, 38 Tamil Nadu districts, Madurai-area towns, settings/thresholds, 3 poster templates.
+- Auth: signup (pending status, privacy consent), email confirmation (bilingual `token_hash` templates), login (login tracking), forgot/reset password, logout, broken-session recovery, proxy session refresh, staff 12 h session limit, 15-min re-auth helper for sensitive actions.
+- Pages: landing (hero, about, kinds of help, live upcoming requests, how it works, stories, CTA, contact), opportunities list + public detail, privacy, terms, login, signup, forgot/reset, dashboard (account state), onboarding placeholder, admin gate, 404, error boundary, offline.
+- PWA: manifest, icons, privacy-safe service worker with push handlers, offline banner.
+- Security headers + CSP.
+
+**Verified**
+- `pnpm typecheck`, `pnpm lint`, `pnpm build` — clean.
+- `pnpm test` — 22 unit tests (redirect safety, session rules, validation, error mapping, translation parity).
+- `pnpm db:test` — 22 pgTAP tests (anon/volunteer/verifier/super-admin; self-promotion, staff-role assignment, last-super-admin removal, private data visibility, flags invisibility).
+- Manual in browser (mobile 375 px + desktop, EN/TA, dark): signup → confirmation email → login → onboarding; forgot → reset link → reset page; super admin reaches /admin; volunteer status pending.
+
+**Known gaps / follow-ups from Phase 1**
+- CSP still allows inline scripts (nonce CSP planned for Phase 7).
+- Landing "stories" are illustrative copy — replace with real, consented stories.
+- `/opportunities` has no filters yet (Phase 3).
+
+## Phase 2 — User management ✅
+
+**Built**
+- Migration `20261214000100_phase2_user_management.sql`: `save_my_volunteer_profile` (atomic), `search_users` (server-side filters: text, status, role, staff, tags AND/OR, languages, districts incl. towns, categories, engagement, verification; sort; pagination; phone only with contact permission; LIKE wildcards escaped), `admin_user_stats`, `set_role_permissions`, `review_document`, upload trigger, `tag_usage` view.
+- Volunteer onboarding (`/onboarding`): choose typing or speaking; 5 short steps + review; each step validated with Zod and saved to `onboarding_drafts` ("save and finish later", resume where you left off); sticky actions on phones; focus moves to each step heading.
+- Voice onboarding: Web Speech API (`ta-IN` / `en-IN`), questions read aloud in the chosen language, big mic, live transcript, editable answer, answer again / skip / back, type-instead box, friendly messages for blocked mic / no speech / unsupported browsers. Parsers for names, phone numbers (digits, English and Tamil number words, "double/triple"), districts, help types, languages and days — unit-tested. Results land in the normal wizard for review; nothing is saved without review.
+- Profile editing (`/profile`), optional photo (private `avatars` bucket, signed URLs), optional address proof (private `documents` bucket, ≤5 MB PDF/JPG/PNG/WebP, no Aadhaar number requested), privacy toggles.
+- Settings (`/settings`): language, theme, larger text, notification channels and topics.
+- Admin area (`/admin`) with permission-aware sidebar/drawer: overview stats + one-tap approvals; users list (filters, table on desktop / cards on phone, pagination); user detail (volunteer details, activity, pause/archive/restore with reason and history, archive impact counts, roles with district scope, tags, documents); admins & staff view; roles & permission matrix (create/delete custom roles, Tamil labels for all permissions); tags (create/edit/delete with impact count, link to filtered users); locations (add towns in EN/TA, activate/deactivate); document verification queue (60-second signed links, every open logged).
+- Password re-confirmation dialog for sensitive admin actions (`useAdminAction`), retrying the action after confirmation.
+- All new UI in English and Tamil.
+
+**Verified**
+- typecheck, lint, production build clean; 38 unit tests; 36 pgTAP tests (14 new).
+- Browser (mobile, Tamil voice path): voice answers → wizard prefilled (Tamil number words → `9876543211`, மதுரை → Madurai, சனி ஞாயிறு → Sat/Sun) → finish → DB rows correct, draft removed.
+- Browser (desktop, admin): approve volunteer, create tag, assign Madurai-scoped Regional Coordinator role (audit rows written), pause account with history, roles matrix, filtered users list.
+
+**Not yet verified in a browser**
+- File uploads (photo / address proof) and the document review buttons — the automated browser can't use a file picker. Server and storage policies are in place; please try one upload manually.
+- The password re-confirmation dialog appearing (needs a sign-in older than 15 minutes); the timing rule is unit-tested.
+- Real microphone speech recognition (tested with typed transcripts; needs a phone test in Tamil and English).
+
+**Known gaps / follow-ups**
+- Engagement level is not computed yet (scheduled job, Phase 6) — all users show "New".
+- Users CSV export → Phase 6 (`reports.export`).
+- Category management screen (categories are seeded and editable in the DB) → Phase 3 with the request form.
+- Document retention purge job (uses `retain_until`) → Phase 4 scheduled jobs.
+
+## Next: Phase 3 — Assistance requests
+
+Request creation (manual, multi-date, dynamic fields per category), voice dictation, WhatsApp-text / screenshot / PDF extraction with Gemini (Zod-validated JSON, review before save) and the v1 rule-based parser as fallback, drafts / preview / publish / unpublish / archive / duplicate, poster designer (client-side PNG/PDF, QR, Tamil), public request listing filters and detail page.
+
+Later phases: 4 interest & allocation (locking RPCs, lifecycle cron), 5 communication & notifications, 6 analytics & engagement, 7 polish/audits.
+
+## Environment / credentials status
+
+| Item | Status |
+|---|---|
+| Local Supabase (Docker) | Working (`pnpm db:start`) |
+| Hosted Supabase project | **Needed** — URL, anon key, service-role key, DB password (for `supabase db push`) |
+| Gemini API key | Needed in Phase 3 |
+| Cloudflare R2 | Needed in Phase 3 (posters) — account id, access key, secret, bucket, public URL |
+| Email provider | Brevo account recommended (Phase 5; also Supabase SMTP before launch) |
+| VAPID keys | Generated locally in Phase 5 |
+
+## Open questions for the trust
+
+- Hosting: Vercel Hobby is "non-commercial personal use" — OK for the trust, or use Netlify/Cloudflare?
+- Migrate v1 volunteers and requests from the v1 Supabase project? (Needs a one-off script; v1 volunteers had no email/password.)
+- Sending domain for emails (e.g. `agathirantrust.org`) — needed for good deliverability.

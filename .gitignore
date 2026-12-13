@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# supabase local
+supabase/.temp
+supabase/.branches
+supabase/signing_keys.json
+
+# local Claude settings
+.claude/settings.local.json

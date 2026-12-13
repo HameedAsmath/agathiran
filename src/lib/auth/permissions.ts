@@ -1,0 +1,47 @@
+/**
+ * Permission keys — must match rows in public.permissions (supabase/seed.sql).
+ * The list is duplicated here only for type-safety; the database is the source of truth.
+ */
+export const PERMISSIONS = [
+  "users.view",
+  "users.approve",
+  "users.manage",
+  "users.archive",
+  "admins.manage",
+  "roles.manage",
+  "volunteers.view",
+  "volunteers.view_contact",
+  "volunteers.contact",
+  "documents.verify",
+  "requests.view_all",
+  "requests.create",
+  "requests.edit",
+  "requests.publish",
+  "requests.delete",
+  "requests.archive",
+  "requests.view_private",
+  "requests.complete",
+  "interests.view",
+  "allocations.manage",
+  "external_assignments.manage",
+  "comments.moderate",
+  "messages.send",
+  "messages.bulk",
+  "notifications.send",
+  "notifications.manage",
+  "tags.manage",
+  "tags.assign",
+  "flags.view",
+  "flags.manage",
+  "alerts.view",
+  "analytics.view",
+  "reports.export",
+  "email_logs.view",
+  "audit.view",
+  "settings.manage",
+  "locations.manage",
+  "categories.manage",
+  "posters.manage",
+] as const;
+
+export type PermissionKey = (typeof PERMISSIONS)[number];
