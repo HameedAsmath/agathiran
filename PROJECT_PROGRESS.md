@@ -79,7 +79,20 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Local dev note**: analytics/vector and edge-runtime containers are disabled in `supabase/config.jsonc` (not used; saves ~0.9 GB RAM). Stop everything with `pnpm supabase stop` when not developing.
 
-## Next: Phase 4 — Volunteer workflow (interest, allocation, completion)
+## Phase 4 — Volunteer workflow ✅ (not yet committed)
+
+**Built**
+- Migration `20261216000100_phase4_volunteer_workflow.sql` (see DATABASE_SCHEMA.md): race-safe allocation, interests per date, kind "not selected" handling that keeps volunteers in the pool, withdrawals with late-withdrawal urgent alerts, outside assignments, completion confirmation, matching suggestions with reliability, contact sharing only after acceptance, `run_lifecycle` every 30 min via pg_cron.
+- Volunteer: "I'd love to help" on the request page (choose dates, friendly reminder, optional message), update dates, withdraw; dashboard with assignments (accept / decline / "I can't come anymore", contact on the day after accepting), offers waiting, helped-count badge.
+- Coordinator: Volunteers & allocation page per request (date tabs with fill status, assigned list, approve/keep withdrawal requests, remove, outside-platform assignments, suggested volunteers with match + reliability, allocate / add backup), completion panel (completed with no-shows + people helped, or not completed with reason), alerts on the admin overview.
+
+**Verified**: typecheck, lint, build; 62 unit + 71 pgTAP tests (20 new: over-allocation blocked, double allocation blocked, backups, contact only after accepting, withdrawal alert, lifecycle move, reason required…). Browser: volunteer offers on phone → coordinator allocates → volunteer accepts (contact appears) → asks to withdraw → coordinator alert + notification.
+
+**Fixed during testing**: ID validation too strict for non-RFC UUIDs (switched to `z.guid()`); allocation page jumped to another date after an action; wrong empty-state wording.
+
+**Not yet verified in a browser**: approving/declining a withdrawal, outside assignments, completion panel (all covered by database tests).
+
+## Next: Phase 5 — Communication (comments, mentions, messaging, notification centre, email, web push, WhatsApp sharing polish)
 
 Request creation (manual, multi-date, dynamic fields per category), voice dictation, WhatsApp-text / screenshot / PDF extraction with Gemini (Zod-validated JSON, review before save) and the v1 rule-based parser as fallback, drafts / preview / publish / unpublish / archive / duplicate, poster designer (client-side PNG/PDF, QR, Tamil), public request listing filters and detail page.
 

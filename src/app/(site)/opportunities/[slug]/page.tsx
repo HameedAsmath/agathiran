@@ -12,6 +12,8 @@ import { whatsappLink } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { RequestPublicView, PUBLIC_REQUEST_SELECT, type PublicRequestView } from "@/components/requests/request-public-view";
 import { TrackedShareButtons } from "@/components/requests/tracked-share";
+import { InterestPanel, type InterestState } from "@/components/requests/interest-panel";
+import { formatDateRange, formatTime } from "@/lib/format";
 
 async function load(slug: string): Promise<PublicRequestView | null> {
   if (!isSupabaseConfigured() || !/^[a-z0-9]{6,20}$/.test(slug)) return null;
@@ -40,10 +42,28 @@ export default async function OpportunityDetail({ params }: { params: Promise<{ 
   if (!r) notFound();
   const [t, locale, reference, user] = await Promise.all([getTranslations(), getLocale(), getReferenceData(), isSupabaseConfigured() ? getCurrentUser() : null]);
 
-  // Engagement tracking (opening a request counts as viewing, not as contributing).
+  // Volunteer's own state + which dates are already full.
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const upcoming = r.dates.filter((d) => d.status === "scheduled" && d.on_date >= today).sort((a, b) => a.on_date.localeCompare(b.on_date));
+  let interest: InterestState = { status: "none", dateIds: [] };
+  let dateOptions: Array<{ id: string; label: string; full: boolean }> = [];
   if (user) {
     const supabase = await createClient();
+    // Engagement tracking (opening a request counts as viewing, not as contributing).
     await supabase.from("user_activity_events").insert({ user_id: user.id, event_type: "request_opened", request_id: r.id });
+    const [{ data: mine }, counts] = await Promise.all([
+      supabase.from("request_interests").select("status, request_interest_dates(request_date_id)").eq("request_id", r.id).eq("volunteer_id", user.id).maybeSingle(),
+      Promise.all(upcoming.map((d) => supabase.rpc("date_allocated_count", { p_date: d.id }))),
+    ]);
+    if (mine) interest = { status: mine.status, dateIds: (mine.request_interest_dates ?? []).map((x) => x.request_date_id) };
+    dateOptions = upcoming.map((d, i) => {
+      const start = d.start_time ?? r.default_start_time;
+      return {
+        id: d.id,
+        label: [formatDateRange(d.on_date, d.on_date, locale), start ? formatTime(start, locale) : null, d.subject].filter(Boolean).join(" · "),
+        full: Number(counts[i]?.data ?? 0) >= (d.volunteers_needed ?? r.volunteers_needed),
+      };
+    });
   }
 
   const url = `${publicEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}/opportunities/${r.slug}`;
@@ -73,7 +93,7 @@ export default async function OpportunityDetail({ params }: { params: Promise<{ 
       {/* Sticky primary action on phones. */}
       <div className="sticky bottom-3 rounded-2xl border bg-card p-4 shadow-lg">
         {user ? (
-          <p className="text-center font-medium">{t("opportunities.detailComing")}</p>
+          <InterestPanel requestId={r.id} dates={dateOptions} state={interest} accountStatus={user.status} />
         ) : (
           <Button asChild size="lg" className="w-full">
             <Link href={`/login?next=/opportunities/${r.slug}`}>

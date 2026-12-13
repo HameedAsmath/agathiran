@@ -7,7 +7,7 @@ import { requirePermission, getCurrentUser, AuthorizationError } from "@/lib/aut
 import { guarded, pgErrorKey } from "@/lib/actions/guard";
 import type { ActionResult } from "@/lib/actions/result";
 
-const uuid = z.uuid();
+const uuid = z.guid();
 
 async function requireSuperAdmin(sensitive = true) {
   const user = await requirePermission("roles.manage", { sensitive });

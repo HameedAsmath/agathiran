@@ -2392,6 +2392,9 @@ isOneToOne: false
               "active": number,"archived": number,"disabled": number,"documents_pending": number,"pending": number,"recently_joined": number,"staff": number,"total": number,"volunteers": number
             }[]
                            },
+"allocate_volunteer":
+{ Args: { "p_backup"?: boolean,"p_date": string,"p_volunteer": string }; Returns: string
+                           },
 "approve_volunteer":
 { Args: { "p_note"?: string,"p_user": string }; Returns: undefined
                            },
@@ -2401,14 +2404,32 @@ isOneToOne: false
 "can_edit_request":
 { Args: { "p_request": string }; Returns: boolean
                            },
+"cancel_allocation":
+{ Args: { "p_allocation": string,"p_reason"?: string }; Returns: undefined
+                           },
+"cancel_external_assignment":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"confirm_completion":
+{ Args: { "p_completed": boolean,"p_no_show"?: (string)[],"p_people_helped"?: number,"p_reason"?: string,"p_request": string }; Returns: undefined
+                           },
 "consume_ai_quota":
 { Args: { "p_kind": string }; Returns: boolean
                            },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
+"date_allocated_count":
+{ Args: { "p_date": string }; Returns: number
+                           },
+"decide_withdrawal":
+{ Args: { "p_approve": boolean,"p_note"?: string,"p_withdrawal": string }; Returns: undefined
+                           },
 "duplicate_request":
 { Args: { "p_request": string }; Returns: string
+                           },
+"express_interest":
+{ Args: { "p_date_ids": (string)[],"p_message"?: string,"p_request": string }; Returns: string
                            },
 "find_similar_requests":
 { Args: { "p_category": number,"p_exclude"?: string,"p_first_date"?: string,"p_title": string }; Returns: {
@@ -2436,15 +2457,32 @@ isOneToOne: false
 "is_super_admin":
 { Args: { "uid"?: string }; Returns: boolean
                            },
+"my_assignment_contact":
+{ Args: { "p_allocation": string }; Returns: {
+              "contact_name": string,"contact_phone": string
+            }[]
+                           },
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: {
               "permission_key": string,"scope_district_id": number
             }[]
                            },
+"notify_user":
+{ Args: { "p_body": string,"p_dedupe": string,"p_link": string,"p_request": string,"p_title": string,"p_type": string,"p_user": string }; Returns: undefined
+                           },
 "public_impact_stats":
 { Args: Record<PropertyKey, never>; Returns: {
               "districts": number,"duties_completed": number,"volunteers": number
             }[]
+                           },
+"raise_alert":
+{ Args: { "p_body": string,"p_dedupe": string,"p_district": number,"p_kind": string,"p_request": string,"p_severity": Database["public"]['Enums']["alert_severity"],"p_title": string,"p_user": string }; Returns: undefined
+                           },
+"record_external_assignment":
+{ Args: { "p_date": string,"p_name": string,"p_notes"?: string,"p_phone"?: string }; Returns: string
+                           },
+"refresh_interest_outcomes":
+{ Args: { "p_request": string }; Returns: undefined
                            },
 "remove_role":
 { Args: { "p_district"?: number,"p_role_key": string,"p_user": string }; Returns: undefined
@@ -2455,8 +2493,17 @@ isOneToOne: false
 "request_publish_problems":
 { Args: { "p_request": string }; Returns: (string)[]
                            },
+"request_withdrawal":
+{ Args: { "p_allocation": string,"p_reason"?: string }; Returns: undefined
+                           },
+"respond_allocation":
+{ Args: { "p_accept": boolean,"p_allocation": string,"p_reason"?: string }; Returns: undefined
+                           },
 "review_document":
 { Args: { "p_decision": Database["public"]['Enums']["verification_status"],"p_document": string,"p_note"?: string }; Returns: undefined
+                           },
+"run_lifecycle":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "save_my_volunteer_profile":
 { Args: { "p": Json,"p_complete"?: boolean }; Returns: undefined
@@ -2483,8 +2530,19 @@ isOneToOne: false
 "set_role_permissions":
 { Args: { "p_keys": (string)[],"p_role": string }; Returns: undefined
                            },
+"suggest_volunteers":
+{ Args: { "p_date": string,"p_limit"?: number }; Returns: {
+              "already_allocated": boolean,"area": string,"category_match": boolean,"completed_count": number,"day_match": boolean,"district_en": string,"full_name": string,"gender": string,"interest_message": string,"interested": boolean,"language_match": boolean,"location_match": boolean,"no_show_count": number,"score": number,"user_id": string,"verified": boolean,"withdrawal_count": number
+            }[]
+                           },
+"today_ist":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "touch_session":
 { Args: { "p_auth_session": string,"p_is_login"?: boolean,"p_is_pwa"?: boolean,"p_user_agent"?: string }; Returns: undefined
+                           },
+"withdraw_interest":
+{ Args: { "p_reason"?: string,"p_request": string }; Returns: undefined
                            },
 "write_audit":
 { Args: { "p_action": string,"p_after"?: Json,"p_before"?: Json,"p_entity_id": string,"p_entity_type": string,"p_summary": string }; Returns: undefined

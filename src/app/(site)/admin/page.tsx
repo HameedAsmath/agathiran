@@ -6,6 +6,7 @@ import { requireStaff, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { ApproveButton } from "@/components/admin/user-actions";
+import { AlertsList, type AlertItem } from "@/components/admin/alerts-list";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -25,6 +26,13 @@ export default async function AdminOverview() {
       ])
     : [null, null];
   const s = statsRes?.data?.[0];
+  const { data: alertRows } = can(user, "alerts.view")
+    ? await supabase.from("admin_alerts").select("id, kind, severity, title, body, request_id, user_id, created_at").is("resolved_at", null).order("created_at", { ascending: false }).limit(30)
+    : { data: [] };
+  const rank = { urgent: 0, warning: 1, info: 2 } as const;
+  const alerts: AlertItem[] = (alertRows ?? [])
+    .sort((a, b) => rank[a.severity] - rank[b.severity])
+    .map((a) => ({ id: a.id, kind: a.kind, severity: a.severity, title: a.title, body: a.body, requestId: a.request_id, userId: a.user_id }));
   const pending = pendingRes?.data ?? [];
 
   const cards = s
@@ -49,6 +57,15 @@ export default async function AdminOverview() {
         <h1 className="text-3xl font-semibold">{t("overviewTitle")}</h1>
         <p className="mt-1 text-muted-foreground">{t("overviewLead", { name: user.fullName.split(" ")[0] })}</p>
       </div>
+
+      {can(user, "alerts.view") ? (
+        <section aria-labelledby="alerts-title" className="space-y-3">
+          <h2 id="alerts-title" className="font-sans text-xl font-semibold">
+            {t("alertsTitle")}
+          </h2>
+          <AlertsList alerts={alerts} />
+        </section>
+      ) : null}
 
       {cards.length ? (
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">

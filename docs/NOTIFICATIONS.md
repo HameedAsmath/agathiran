@@ -1,6 +1,6 @@
 # Notifications
 
-> Status: **schema ready (Phase 1)**; delivery pipeline is Phase 5.
+> Status: **in-app notifications live since Phase 4** (written by the workflow functions: allocation, allocation cancelled, interest confirmed, kindly "not selected", withdrawal, completion thanks, account approved). Email and push delivery, Realtime updates and the notification centre UI are Phase 5. Known gap: notification text written by database functions is English-only — Phase 5 renders them from bilingual templates using the type + request.
 
 ## Channels
 

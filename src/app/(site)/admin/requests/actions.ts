@@ -10,7 +10,7 @@ import { requestFormSchema, type ExtractedRequest } from "@/lib/validation/reque
 import { parseRequestText } from "@/lib/requests/parse-text";
 import { geminiExtractRequest, isGeminiConfigured } from "@/lib/ai/gemini";
 
-const uuid = z.uuid();
+const uuid = z.guid();
 
 /** Create or update a request (always stays a draft until published). */
 export async function saveRequestAction(input: unknown): Promise<ActionResult<{ id: string }>> {

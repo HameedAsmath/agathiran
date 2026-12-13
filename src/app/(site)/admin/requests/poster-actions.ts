@@ -7,7 +7,7 @@ import { guarded, pgErrorKey } from "@/lib/actions/guard";
 import type { ActionResult } from "@/lib/actions/result";
 import { posterConfigSchema } from "@/lib/poster/config";
 
-const schema = z.object({ requestId: z.uuid(), config: posterConfigSchema, templateId: z.uuid().nullable() });
+const schema = z.object({ requestId: z.guid(), config: posterConfigSchema, templateId: z.guid().nullable() });
 
 /** Remember poster settings for a request; optionally update a template (posters.manage). */
 export async function savePosterAction(input: unknown): Promise<ActionResult> {

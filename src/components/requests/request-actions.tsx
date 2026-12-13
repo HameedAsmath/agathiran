@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Archive, CheckCircle2, Copy, EyeOff, Image as ImageIcon, Megaphone, Pencil, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { Archive, CheckCircle2, Copy, EyeOff, Image as ImageIcon, Megaphone, Pencil, RotateCcw, Trash2, Users, XCircle } from "lucide-react";
 import { deleteDraftAction, duplicateRequestAction, setRequestStatusAction } from "@/app/(site)/admin/requests/actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -78,6 +78,13 @@ export function RequestActions({
         {can.publish && status === "published" ? (
           <Button variant="outline" onClick={() => open("unpublish")}>
             <EyeOff aria-hidden="true" /> {t("unpublish")}
+          </Button>
+        ) : null}
+        {["published", "awaiting_completion", "completed", "not_completed"].includes(status) ? (
+          <Button asChild variant={status === "awaiting_completion" ? "default" : "outline"}>
+            <Link href={`/admin/requests/${id}/allocate`}>
+              <Users aria-hidden="true" /> {status === "awaiting_completion" ? t("confirmCompletion") : t("volunteers")}
+            </Link>
           </Button>
         ) : null}
         <Button asChild variant="outline">
