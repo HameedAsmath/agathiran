@@ -12,6 +12,7 @@ Postgres (Supabase). Migrations in `supabase/migrations/`, applied in filename o
 | `…0600_rls` | RLS enabled on every table, all policies, column grants, `member_directory` view |
 | `…0700_rpc_and_storage` | `approve_volunteer`, `set_account_status`, `assign_role`, `remove_role`, `touch_session`, `public_impact_stats`, storage buckets + policies |
 | `20261214000100_phase2_user_management` | `save_my_volunteer_profile` (one transaction for profile + all selections), `search_users` (server-side filtering/sorting/pagination; tags AND/OR; phone only with `volunteers.view_contact`), `admin_user_stats`, `set_role_permissions`, `review_document` (+ retention date), upload trigger → verification "pending", view `tag_usage` |
+| `20261215000100_phase3_requests` | `save_request` (atomic request + dates + private details + requirements; dates with interest are cancelled, never deleted; private details only written by allowed staff), `request_publish_problems`, `set_request_status` (publish / unpublish / cancel / archive / restore), `duplicate_request`, `find_similar_requests`, `request_open_spots`, `search_public_requests`, table `ai_usage` + `consume_ai_quota` |
 
 ## Core relationships
 

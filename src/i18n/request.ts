@@ -30,8 +30,9 @@ async function resolveLocale(): Promise<Locale> {
   return defaultLocale;
 }
 
-export default getRequestConfig(async () => {
-  const locale = await resolveLocale();
+export default getRequestConfig(async ({ locale: explicit }) => {
+  // An explicitly requested locale (e.g. getTranslations({ locale: "ta" })) wins.
+  const locale = isLocale(explicit) ? explicit : await resolveLocale();
   const english = (await import("../../messages/en.json")).default as Messages;
   // Tamil is layered on top of English so a missing Tamil key shows English, never a raw key.
   const messages =

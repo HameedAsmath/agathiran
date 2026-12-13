@@ -18,7 +18,9 @@ describe("translations", () => {
     expect(extra).toEqual([]);
   });
   it("keeps ICU placeholders consistent between languages", () => {
-    const placeholders = (s: string) => (s.match(/\{(\w+)[},]/g) ?? []).sort().join(",");
+    // Drop plural/select branch bodies ("=0 {...}", "other {...}") before collecting placeholders.
+    const placeholders = (s: string) =>
+      (s.replace(/(?:=\d+|zero|one|two|few|many|other)\s*\{[^{}]*\}/g, "").match(/\{(\w+)[},]/g) ?? []).sort().join(",");
     const lookup = (tree: Tree, path: string) =>
       path.split(".").reduce<string | Tree | undefined>((node, part) => (typeof node === "object" ? node[part] : undefined), tree);
     for (const key of keys(en as Tree)) {

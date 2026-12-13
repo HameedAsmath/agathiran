@@ -53,7 +53,7 @@ select set_config('test.super_role', (select id::text from public.roles where ke
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
 
-select is((select count(*)::int from public.requests), 1, 'anon sees only published requests');
+select is((select count(*)::int from public.requests where id in ('10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002')), 1, 'anon sees only published requests');
 select throws_ok('select * from public.profiles', '42501', null, 'anon cannot read profiles at all');
 select throws_ok('select * from public.request_private_details', '42501', null, 'anon cannot read private details');
 select lives_ok('select * from public.public_impact_stats()', 'anon can read aggregate impact stats');

@@ -123,6 +123,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ai_usage": {
+                  Row: {
+                    "created_at": string,"id": number,"kind": string,"ok": boolean,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"kind": string,"ok"?: boolean,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"kind"?: string,"ok"?: boolean,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ai_usage_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_usage_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ai_usage_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "user_engagement_summary"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"allocation_history": {
                   Row: {
                     "allocation_id": string,"changed_by": string | null,"created_at": string,"from_status": Database["public"]['Enums']["allocation_status"] | null,"id": number,"note": string | null,"to_status": Database["public"]['Enums']["allocation_status"]
@@ -2366,8 +2398,22 @@ isOneToOne: false
 "assign_role":
 { Args: { "p_district"?: number,"p_role_key": string,"p_user": string }; Returns: undefined
                            },
+"can_edit_request":
+{ Args: { "p_request": string }; Returns: boolean
+                           },
+"consume_ai_quota":
+{ Args: { "p_kind": string }; Returns: boolean
+                           },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
+                           },
+"duplicate_request":
+{ Args: { "p_request": string }; Returns: string
+                           },
+"find_similar_requests":
+{ Args: { "p_category": number,"p_exclude"?: string,"p_first_date"?: string,"p_title": string }; Returns: {
+              "first_date": string,"id": string,"similarity": number,"status": Database["public"]['Enums']["request_status"],"title": string
+            }[]
                            },
 "has_permission":
 { Args: { "perm": string,"uid"?: string }; Returns: boolean
@@ -2403,11 +2449,25 @@ isOneToOne: false
 "remove_role":
 { Args: { "p_district"?: number,"p_role_key": string,"p_user": string }; Returns: undefined
                            },
+"request_open_spots":
+{ Args: { "p_request": string }; Returns: number
+                           },
+"request_publish_problems":
+{ Args: { "p_request": string }; Returns: (string)[]
+                           },
 "review_document":
 { Args: { "p_decision": Database["public"]['Enums']["verification_status"],"p_document": string,"p_note"?: string }; Returns: undefined
                            },
 "save_my_volunteer_profile":
 { Args: { "p": Json,"p_complete"?: boolean }; Returns: undefined
+                           },
+"save_request":
+{ Args: { "p": Json }; Returns: string
+                           },
+"search_public_requests":
+{ Args: { "p_category_ids"?: (number)[],"p_district_ids"?: (number)[],"p_from"?: string,"p_language"?: string,"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_to"?: string,"p_urgent_only"?: boolean }; Returns: {
+              "category_en": string,"category_key": string,"category_ta": string,"city": string,"date_count": number,"district_en": string,"district_ta": string,"first_date": string,"id": string,"last_date": string,"place_name": string,"service_mode": string,"slug": string,"spots_open": number,"title": string,"total_count": number,"urgency": Database["public"]['Enums']["urgency_level"],"volunteers_needed": number
+            }[]
                            },
 "search_users":
 { Args: { "p_category_ids"?: (number)[],"p_district_ids"?: (number)[],"p_engagement"?: (Database["public"]['Enums']["engagement_level"])[],"p_languages"?: (string)[],"p_limit"?: number,"p_offset"?: number,"p_query"?: string,"p_role_keys"?: (string)[],"p_sort"?: string,"p_staff_only"?: boolean,"p_statuses"?: (Database["public"]['Enums']["account_status"])[],"p_tag_ids"?: (string)[],"p_tag_mode"?: string,"p_verification"?: (Database["public"]['Enums']["verification_status"])[] }; Returns: {
@@ -2416,6 +2476,9 @@ isOneToOne: false
                            },
 "set_account_status":
 { Args: { "p_reason"?: string,"p_status": Database["public"]['Enums']["account_status"],"p_user": string }; Returns: undefined
+                           },
+"set_request_status":
+{ Args: { "p_action": string,"p_note"?: string,"p_request": string }; Returns: Json
                            },
 "set_role_permissions":
 { Args: { "p_keys": (string)[],"p_role": string }; Returns: undefined

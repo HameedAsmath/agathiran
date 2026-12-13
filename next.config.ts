@@ -46,6 +46,10 @@ const nextConfig: NextConfig = {
   // session cookie + locale cookie). See ARCHITECTURE.md → "Rendering & caching".
   cacheComponents: false,
   poweredByHeader: false,
+  experimental: {
+    // Request screenshots/PDFs (≤ 4 MB) are sent to a Server Action for reading.
+    serverActions: { bodySizeLimit: "5mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

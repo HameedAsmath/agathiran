@@ -59,7 +59,27 @@ _Read this first when resuming work._ Last updated: 2026-12-13 (Phase 2 complete
 - Category management screen (categories are seeded and editable in the DB) → Phase 3 with the request form.
 - Document retention purge job (uses `retain_until`) → Phase 4 scheduled jobs.
 
-## Next: Phase 3 — Assistance requests
+## Phase 3 — Assistance requests ✅
+
+**Built**
+- Migration `20261215000100_phase3_requests.sql`: `save_request` (atomic; dates with interest are cancelled, never deleted; private details only written by people allowed to see them), `request_publish_problems`, `set_request_status` (publish/unpublish/cancel/archive/restore + audit), `duplicate_request`, `find_similar_requests`, `ai_usage` + `consume_ai_quota` (per-user/day + total/day), `request_open_spots`, `search_public_requests`.
+- Request editor (`/admin/requests/new`, `/[id]/edit`): category cards, dynamic per-category fields, multi-date rows (per-day subject/language/time/volunteers), copy day, repeat weekly, place, volunteer needs, private section, duplicate warning.
+- Quick import: paste WhatsApp text / dictate (ta/en) / attach screenshot or PDF → Gemini (server-only, quota-limited, Zod-validated) or the built-in rule-based reader (TypeScript port of v1) → pre-fills the form; never auto-saves or publishes.
+- Admin requests list (status tabs, search, pagination), detail page with exact volunteer preview, publish checklist dialog, lifecycle actions, history, private details panel, share buttons.
+- Poster designer (client-side canvas): 3 layouts, colours, pattern, text size, fields, EN/TA/both, square/story/A4, QR code, PNG/PDF download (dependency-free PDF writer), native share; per-request settings and template updates (`posters.manage`).
+- Public discovery: filters (kind, district, language, dates, urgent, search), open-spot counts, detail page with share tracking and coordinator WhatsApp link.
+- Category ("kinds of help") management screen.
+
+**Verified**: typecheck, lint, 61 unit tests, 51 pgTAP tests. Browser: WhatsApp example → form filled correctly (no AI) → saved → published → poster renders Tamil correctly → filtered public listing.
+
+**Final checks (done)**: production build clean; full `db reset` replays all 9 migrations; 51 pgTAP + 62 unit tests pass. Phone-size browser checks: Tamil travel message → district / journey / needs / phone / time filled → saved → edited (same date row kept, private details kept) → detail page; categories editor.
+Parser improvements from testing: Tamil district names (incl. case endings), first-mentioned district wins, Tamil journeys ("X இருந்து Yக்கு"), Tamil disability terms.
+
+**Not verified yet**: Gemini path (needs `GEMINI_API_KEY`); actual PNG/PDF file downloads on a phone (PDF writer is unit-tested); request notifications on publish (Phase 5).
+
+**Local dev note**: analytics/vector and edge-runtime containers are disabled in `supabase/config.jsonc` (not used; saves ~0.9 GB RAM). Stop everything with `pnpm supabase stop` when not developing.
+
+## Next: Phase 4 — Volunteer workflow (interest, allocation, completion)
 
 Request creation (manual, multi-date, dynamic fields per category), voice dictation, WhatsApp-text / screenshot / PDF extraction with Gemini (Zod-validated JSON, review before save) and the v1 rule-based parser as fallback, drafts / preview / publish / unpublish / archive / duplicate, poster designer (client-side PNG/PDF, QR, Tamil), public request listing filters and detail page.
 
