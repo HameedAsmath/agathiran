@@ -4,14 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ClipboardList, Inbox, Megaphone, FileCheck2, KeyRound, LayoutDashboard, LayoutGrid, MapPin, Menu, Tags, Users, UserCog } from "lucide-react";
+import { BarChart3, ClipboardList, Flag, Gauge, Inbox, Settings2, Megaphone, FileCheck2, KeyRound, LayoutDashboard, LayoutGrid, MapPin, Menu, Tags, Users, UserCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 export type AdminNavItem = { href: string; key: string; icon: keyof typeof ICONS; badge?: number };
 
-const ICONS = { inbox: Inbox, announcements: Megaphone, requests: ClipboardList, categories: LayoutGrid, overview: LayoutDashboard, users: Users, admins: UserCog, verification: FileCheck2, roles: KeyRound, tags: Tags, locations: MapPin };
+const ICONS = { analytics: BarChart3, engagement: Gauge, flags: Flag, settings: Settings2, inbox: Inbox, announcements: Megaphone, requests: ClipboardList, categories: LayoutGrid, overview: LayoutDashboard, users: Users, admins: UserCog, verification: FileCheck2, roles: KeyRound, tags: Tags, locations: MapPin };
 
 function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: () => void }) {
   const t = useTranslations("admin.nav");

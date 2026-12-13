@@ -1,6 +1,6 @@
 # Project progress
 
-_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 5 complete).
+_Read this first when resuming work._ Last updated: 2026-12-13 (Phase 6 complete).
 
 ## Reference
 
@@ -92,7 +92,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified in a browser**: approving/declining a withdrawal, outside assignments, completion panel (all covered by database tests).
 
-## Phase 5 — Communication ✅ (not yet committed)
+## Phase 5 — Communication ✅
 
 **Built**
 - Migration `20261217000100_phase5_communication.sql` (see DATABASE_SCHEMA.md).
@@ -110,11 +110,28 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified**: real phone push (this test browser blocks notifications — please try Settings → Phone notifications on Android and on an iPhone from the Home Screen); Brevo in production (needs account + domain); announcement composer end-to-end in a browser (covered by database tests).
 
-## Next: Phase 6 — Analytics & engagement
+## Phase 6 — Analytics & engagement ✅ (not yet committed)
 
-Dashboards (requests, fill rates, volunteer activity, districts), engagement levels computed on a schedule, suspicious-activity flags, CSV exports (`reports.export`), impact numbers on the landing page.
+**Built**
+- Migration `20261218000100_phase6_analytics.sql` (see DATABASE_SCHEMA.md).
+- Activity tracking: every meaningful action is recorded (offers, withdrawals, accept/decline, comments, messages, profile updates, shares, completions); visits are tracked in the proxy at most once per 15 minutes per browser, separate from logins and from contribution.
+- Engagement levels (new / active / engaged / low engagement / inactive / archived) recalculated nightly from Super-Admin-editable thresholds (`/admin/settings`, with a plain-language explanation of each level); weekly "inactive volunteers" alert.
+- `/admin/analytics`: period / district / kind filters; needs-attention list ("Scribe needed in Madurai in 2 days — only 1 of 3 places filled"); people, requests, volunteering; visiting vs helping shown separately; 6-month trend (small charts + table view); by kind and by district. District-scoped admins only see their districts.
+- `/admin/engagement`: quick groups (active, inactive, recently joined, never offered, help regularly, repeated withdrawals, accepted, completed, archived), filters (level, languages, kinds, tags AND/OR, districts), sorting, paging, cards on phones / table on desktop, CSV download (password re-check, audited, formula-safe, Tamil-safe), "Recalculate now".
+- Suspicious-user flags: flag from a person's page, private details, review (open → under review → cleared / confirmed with a required note), `/admin/flags` with an open-count badge; never changes status or eligibility; invisible to the person.
+- Admin overview: "Today's work" (upcoming, published this week, still need volunteers, offers waiting, urgent, awaiting completion check).
+- Volunteer dashboard: shortcuts (notifications with unread count, messages, phone notifications, profile), "Requests for you" (near you / matches your skills / urgent), past contributions with thanks, profile-completeness meter.
+- Archive dialog also shows requests created by the person.
 
-Later: Phase 7 polish (nonce CSP, Lighthouse/accessibility audits, v1 data migration if wanted).
+**Verified**: lint, typecheck, production build; 75 unit tests (CSV injection, filter parsing, date ranges) + 109 pgTAP tests (22 new: classification for each level, configurable thresholds, permission checks, district scoping, flags never change status and are invisible to the person, matching). Browser (Tamil): analytics with the needs-attention card, engagement report, CSV export (audit row written), flagging a volunteer; volunteer dashboard on a phone.
+
+**Fixed during testing**: analytics place name stayed English in Tamil; requests published in the period but scheduled later were missing from the charts; "allocated" counted by job date instead of allocation date; filter row too cramped at tablet widths.
+
+**Not yet verified**: threshold settings save + recalculation in a browser (database function tested); flag review dialog in a browser (database function tested).
+
+## Next: Phase 7 — Polish & production readiness
+
+Accessibility audit (axe + keyboard + screen reader in Tamil), responsive pass, Lighthouse, nonce-based CSP, performance (indexes for large tables, caching reference data), error/empty states, production deployment rehearsal, v1 data migration if wanted.
 
 ## Environment / credentials status
 

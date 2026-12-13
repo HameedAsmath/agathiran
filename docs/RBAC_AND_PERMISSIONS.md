@@ -58,3 +58,10 @@ All further admins are created in-app by that Super Admin: **Admin → Users →
 
 Sensitive actions currently gated: role/permission changes, staff-role assignment, pausing/archiving accounts, opening/reviewing identity documents.
 - Session revocation: `supabase.auth.admin.signOut(userId)` (service role) or disabling the account, which immediately removes all permissions because every check requires `account_status = 'active'`.
+
+## Phase 6 notes
+
+- `analytics.view` — analytics and the engagement report. A role scoped to a district sees only that district's volunteers and requests (`analytics_scope()`); choosing another district is refused.
+- `reports.export` — CSV download (sensitive: password re-check within 15 minutes; every export is written to `audit_logs`). Spreadsheet formulas are neutralised and email addresses are included only with `volunteers.view_contact`.
+- `flags.view` / `flags.manage` — now also on the Admin role (brief: "Admins and Super Admins can flag"). Flags never change status or eligibility and are invisible to the flagged person.
+- `settings.manage` — engagement thresholds (`/admin/settings`, sensitive) and "Recalculate now".

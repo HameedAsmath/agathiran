@@ -12,6 +12,8 @@ import { StatusBadge } from "@/components/admin/badges";
 import { ApproveButton, StatusActions } from "@/components/admin/user-actions";
 import { DocumentReview, RoleManager, TagEditor } from "@/components/admin/user-editors";
 import { StartConversation } from "@/components/messages/start-conversation";
+import { FlagCard, FlagUserButton } from "@/components/admin/flags";
+import { loadFlags } from "@/lib/data/flags";
 import { Badge } from "@/components/ui/badge";
 import { telLink } from "@/lib/utils";
 
@@ -23,6 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     : { data: null };
   return { title: data?.full_name || "User", robots: { index: false } };
 }
+
+const isSelfId = (a: string, b: string) => a === b;
 
 export default async function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -59,14 +63,17 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
   // Activity counts for the archive dialog. Service role is used only AFTER the
   // permission check above, and only for counts (no content is read).
   const admin = createAdminClient();
-  const count = async (table: "request_interests" | "request_allocations" | "request_comments" | "messages", col: string) =>
+  const count = async (table: "request_interests" | "request_allocations" | "request_comments" | "messages" | "requests", col: string) =>
     (await admin.from(table).select("id", { count: "exact", head: true }).eq(col, id)).count ?? 0;
-  const [interests, allocations, comments, messages] = await Promise.all([
+  const [interests, allocations, comments, messages, requestsCreated, completed] = await Promise.all([
     count("request_interests", "volunteer_id"),
     count("request_allocations", "volunteer_id"),
     count("request_comments", "author_id"),
     count("messages", "sender_id"),
+    count("requests", "created_by"),
+    (async () => (await admin.from("request_allocations").select("id", { count: "exact", head: true }).eq("volunteer_id", id).eq("status", "completed")).count ?? 0)(),
   ]);
+  const flags = can(me, "flags.view") && !isSelfId(me.id, id) ? await loadFlags({ userId: id, limit: 20 }, locale) : [];
 
   const avatarUrl = await getAvatarUrl(profile.avatar_path, 600);
   const v = vol.data;
@@ -169,6 +176,8 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
               <div><dt className="text-muted-foreground">{t("admin.logins")}</dt><dd className="font-medium">{profile.login_count}</dd></div>
               <div><dt className="text-muted-foreground">{t("admin.count.interestsLabel")}</dt><dd className="font-medium">{interests}</dd></div>
               <div><dt className="text-muted-foreground">{t("admin.count.allocationsLabel")}</dt><dd className="font-medium">{allocations}</dd></div>
+              <div><dt className="text-muted-foreground">{t("admin.count.completedLabel")}</dt><dd className="font-medium">{completed}</dd></div>
+              <div><dt className="text-muted-foreground">{t("admin.filter.engagement")}</dt><dd className="font-medium">{t(`admin.engagement.${profile.engagement_level}`)}</dd></div>
             </dl>
           </section>
 
@@ -183,7 +192,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
                 status={profile.account_status}
                 canManage={can(me, "users.manage")}
                 canArchive={can(me, "users.archive")}
-                counts={{ interests, allocations, comments, messages }}
+                counts={{ interests, allocations, comments, messages, requests: requestsCreated }}
               />
               {(history.data ?? []).length ? (
                 <ol className="mt-4 space-y-1 border-l-2 pl-4 text-sm">
@@ -200,6 +209,26 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
           ) : null}
         </div>
       </div>
+
+      {can(me, "flags.view") && !isSelf ? (
+        <section aria-labelledby="flags-title" className="space-y-3 rounded-2xl border bg-card p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="flags-title" className="font-sans text-xl font-semibold">
+              {t("flags.sectionTitle")}
+            </h2>
+            {can(me, "flags.manage") ? <FlagUserButton userId={id} name={profile.full_name || profile.email || ""} /> : null}
+          </div>
+          <p className="text-sm text-muted-foreground">{t("flags.privacyNote")}</p>
+          {flags.length === 0 ? <p className="text-sm">{t("flags.noneForUser")}</p> : null}
+          <ul className="space-y-3">
+            {flags.map((f) => (
+              <li key={f.id}>
+                <FlagCard flag={f} canManage={can(me, "flags.manage")} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {can(me, "users.approve") ? (
         <section aria-labelledby="roles-title" className="rounded-2xl border bg-card p-5">

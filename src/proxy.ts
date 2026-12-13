@@ -13,7 +13,8 @@ import { isStaffSessionExpired, STAFF_SESSION_MAX_HOURS, type AppClaims } from "
  */
 
 const PRIVATE_PREFIXES = ["/dashboard", "/onboarding", "/profile", "/admin", "/settings", "/messages", "/notifications"];
-const AUTH_PAGES = ["/signup"]; // /login stays reachable so a broken session can always recover
+const AUTH_PAGES = ["/signup"];
+const SEEN_COOKIE = "agt_seen"; // /login stays reachable so a broken session can always recover
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -58,6 +59,19 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(login);
     for (const c of response.cookies.getAll()) redirect.cookies.set(c);
     return redirect;
+  }
+
+  // Visit tracking ("last visit" / visits in 30 days), separate from logins and from
+  // contribution. At most once per 15 minutes per browser; never for prefetches.
+  const isPrefetch = request.headers.get("next-router-prefetch") === "1" || request.headers.get("purpose") === "prefetch";
+  if (claims?.session_id && request.method === "GET" && !isPrefetch && !request.cookies.get(SEEN_COOKIE)) {
+    await supabase.rpc("touch_session", {
+      p_auth_session: claims.session_id,
+      p_is_login: false,
+      p_user_agent: request.headers.get("user-agent")?.slice(0, 400) ?? undefined,
+      p_is_pwa: request.nextUrl.searchParams.get("source") === "pwa",
+    });
+    response.cookies.set(SEEN_COOKIE, "1", { maxAge: 15 * 60, httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/" });
   }
 
   if (claims && AUTH_PAGES.includes(path)) {

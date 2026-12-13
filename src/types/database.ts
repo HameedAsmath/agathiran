@@ -2395,6 +2395,12 @@ isOneToOne: false
 "allocate_volunteer":
 { Args: { "p_backup"?: boolean,"p_date": string,"p_volunteer": string }; Returns: string
                            },
+"analytics_overview":
+{ Args: { "p_category"?: number,"p_district"?: number,"p_from"?: string,"p_to"?: string }; Returns: Json
+                           },
+"analytics_scope":
+{ Args: Record<PropertyKey, never>; Returns: (number)[]
+                           },
 "approve_volunteer":
 { Args: { "p_note"?: string,"p_user": string }; Returns: undefined
                            },
@@ -2437,6 +2443,11 @@ isOneToOne: false
 "edit_comment":
 { Args: { "p_body"?: string,"p_comment": string,"p_delete"?: boolean }; Returns: undefined
                            },
+"engagement_snapshot":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_status": Database["public"]['Enums']["account_status"],"allocations_accepted": number,"approved_at": string,"assignments_completed": number,"computed_level": Database["public"]['Enums']["engagement_level"],"created_at": string,"interests_total": number,"last_interest_at": string,"last_login_at": string,"last_meaningful_at": string,"last_seen_at": string,"login_count": number,"recent_helps": number,"sessions_30d": number,"user_id": string,"withdrawals_total": number
+            }[]
+                           },
 "express_interest":
 { Args: { "p_date_ids": (string)[],"p_message"?: string,"p_request": string }; Returns: string
                            },
@@ -2444,6 +2455,9 @@ isOneToOne: false
 { Args: { "p_category": number,"p_exclude"?: string,"p_first_date"?: string,"p_title": string }; Returns: {
               "first_date": string,"id": string,"similarity": number,"status": Database["public"]['Enums']["request_status"],"title": string
             }[]
+                           },
+"flag_user":
+{ Args: { "p_message"?: string,"p_reason": string,"p_user": string }; Returns: string
                            },
 "has_permission":
 { Args: { "perm": string,"uid"?: string }; Returns: boolean
@@ -2466,6 +2480,9 @@ isOneToOne: false
 "is_super_admin":
 { Args: { "uid"?: string }; Returns: boolean
                            },
+"log_export":
+{ Args: { "p_filters"?: Json,"p_kind": string,"p_rows": number }; Returns: undefined
+                           },
 "mark_conversation_read":
 { Args: { "p_conversation": string }; Returns: undefined
                            },
@@ -2483,6 +2500,11 @@ isOneToOne: false
 "my_conversations":
 { Args: { "p_support_inbox"?: boolean }; Returns: {
               "id": string,"kind": Database["public"]['Enums']["conversation_kind"],"last_message": string,"last_message_at": string,"other_name": string,"title": string,"unread": number
+            }[]
+                           },
+"my_matching_requests":
+{ Args: { "p_limit"?: number }; Returns: {
+              "category_id": number,"city": string,"district_id": number,"first_date": string,"id": string,"match_place": boolean,"match_skill": boolean,"open_spots": number,"slug": string,"title": string,"urgency": Database["public"]['Enums']["urgency_level"]
             }[]
                            },
 "my_permissions":
@@ -2518,6 +2540,9 @@ isOneToOne: false
 "record_external_assignment":
 { Args: { "p_date": string,"p_name": string,"p_notes"?: string,"p_phone"?: string }; Returns: string
                            },
+"refresh_engagement_levels":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "refresh_interest_outcomes":
 { Args: { "p_request": string }; Returns: undefined
                            },
@@ -2538,6 +2563,9 @@ isOneToOne: false
                            },
 "review_document":
 { Args: { "p_decision": Database["public"]['Enums']["verification_status"],"p_document": string,"p_note"?: string }; Returns: undefined
+                           },
+"review_flag":
+{ Args: { "p_flag": string,"p_note"?: string,"p_status": Database["public"]['Enums']["flag_status"] }; Returns: undefined
                            },
 "run_lifecycle":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2573,6 +2601,9 @@ isOneToOne: false
 "set_role_permissions":
 { Args: { "p_keys": (string)[],"p_role": string }; Returns: undefined
                            },
+"setting_int":
+{ Args: { "p_default": number,"p_key": string }; Returns: number
+                           },
 "start_conversation":
 { Args: { "p_title"?: string,"p_with"?: string }; Returns: string
                            },
@@ -2586,6 +2617,11 @@ isOneToOne: false
                            },
 "touch_session":
 { Args: { "p_auth_session": string,"p_is_login"?: boolean,"p_is_pwa"?: boolean,"p_user_agent"?: string }; Returns: undefined
+                           },
+"volunteer_engagement_report":
+{ Args: { "p_categories"?: (number)[],"p_districts"?: (number)[],"p_languages"?: (string)[],"p_levels"?: (Database["public"]['Enums']["engagement_level"])[],"p_limit"?: number,"p_offset"?: number,"p_search"?: string,"p_segment"?: string,"p_sort"?: string,"p_tag_mode"?: string,"p_tags"?: (string)[] }; Returns: {
+              "account_status": Database["public"]['Enums']["account_status"],"allocations_accepted": number,"approved_at": string,"assignments_completed": number,"district_id": number,"email": string,"engagement_level": Database["public"]['Enums']["engagement_level"],"full_name": string,"interests_total": number,"last_interest_at": string,"last_login_at": string,"last_meaningful_at": string,"last_seen_at": string,"login_count": number,"sessions_30d": number,"total_count": number,"user_id": string,"withdrawals_total": number
+            }[]
                            },
 "withdraw_interest":
 { Args: { "p_reason"?: string,"p_request": string }; Returns: undefined

@@ -44,3 +44,8 @@ export function timeAgo(iso: string, locale: string, now: number = Date.now()): 
   if (Math.abs(hours) < 24) return rel.format(hours, "hour");
   return rel.format(Math.round(hours / 24), "day");
 }
+
+/** Today's calendar date in India (YYYY-MM-DD). */
+export function todayIST(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
+}

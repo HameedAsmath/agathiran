@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { ApproveButton } from "@/components/admin/user-actions";
 import { AlertsList, type AlertItem } from "@/components/admin/alerts-list";
+import { StatGrid } from "@/components/admin/analytics";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin");
@@ -34,6 +35,9 @@ export default async function AdminOverview() {
     .sort((a, b) => rank[a.severity] - rank[b.severity])
     .map((a) => ({ id: a.id, kind: a.kind, severity: a.severity, title: a.title, body: a.body, requestId: a.request_id, userId: a.user_id }));
   const pending = pendingRes?.data ?? [];
+  // Workload for coordinators (scoped to the districts they may see).
+  const { data: overview } = can(user, "analytics.view") ? await supabase.rpc("analytics_overview", { p_from: undefined }) : { data: null };
+  const w = (overview as { requests?: Record<string, number> } | null)?.requests;
 
   const cards = s
     ? [
@@ -64,6 +68,31 @@ export default async function AdminOverview() {
             {t("alertsTitle")}
           </h2>
           <AlertsList alerts={alerts} />
+        </section>
+      ) : null}
+
+      {w ? (
+        <section aria-labelledby="work-title" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="work-title" className="font-sans text-xl font-semibold">
+              {t("workTitle")}
+            </h2>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/analytics">
+                {t("seeAnalytics")} <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+          <StatGrid
+            stats={[
+              { label: t("work.upcoming"), value: w.upcoming, href: "/admin/requests?tab=published" },
+              { label: t("work.new"), value: w.new_7d, href: "/admin/requests?tab=published" },
+              { label: t("work.needVolunteers"), value: (w.unfilled ?? 0) + (w.partial ?? 0), href: "/admin/analytics", tone: "attention" },
+              { label: t("work.pendingInterests"), value: w.pending_interests, href: "/admin/requests?tab=published", tone: "attention" },
+              { label: t("work.urgent"), value: w.urgent, href: "/admin/analytics", tone: "attention" },
+              { label: t("work.awaiting"), value: w.awaiting, href: "/admin/requests?tab=awaiting_completion", tone: "attention" },
+            ]}
+          />
         </section>
       ) : null}
 

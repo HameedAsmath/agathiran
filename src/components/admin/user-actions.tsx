@@ -33,7 +33,7 @@ export function ApproveButton({ userId, name, size = "sm" }: { userId: string; n
   );
 }
 
-type Counts = { interests: number; allocations: number; comments: number; messages: number };
+type Counts = { interests: number; allocations: number; comments: number; messages: number; requests?: number };
 
 /** Disable / archive / restore with a reason and (for archive) an impact summary. */
 export function StatusActions({
@@ -100,6 +100,7 @@ export function StatusActions({
                 <li>{t("admin.count.allocations", { count: counts.allocations })}</li>
                 <li>{t("admin.count.comments", { count: counts.comments })}</li>
                 <li>{t("admin.count.messages", { count: counts.messages })}</li>
+                {counts.requests ? <li>{t("admin.count.requests", { count: counts.requests })}</li> : null}
               </ul>
             </div>
           ) : null}

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Award, Clock, HeartHandshake, Search, ShieldCheck } from "lucide-react";
+import { Award, Bell, BellRing, Clock, HeartHandshake, MapPin, MessageSquare, Search, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AssignmentCard, type Assignment } from "@/components/volunteer/assignment-card";
 import { formatDateRange, formatTime } from "@/lib/format";
+import { getReferenceData, label } from "@/lib/data/reference";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("nav");
@@ -29,7 +30,8 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-  const [{ data: allocs }, { data: interests }, { count: completed }] = await Promise.all([
+  const active = user.status === "active";
+  const [{ data: allocs }, { data: interests }, { count: completed }, { data: matches }, { data: past }, { data: vp }, { count: langCount }, { count: catCount }, { count: unread }, reference] = await Promise.all([
     supabase
       .from("request_allocations")
       .select("id, status, is_backup, request:requests(title, slug, place_name, city, what_to_bring, default_start_time, default_end_time), date:request_dates(on_date, start_time, end_time)")
@@ -44,7 +46,34 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false })
       .limit(10),
     supabase.from("request_allocations").select("id", { count: "exact", head: true }).eq("volunteer_id", user.id).eq("status", "completed"),
+    active ? supabase.rpc("my_matching_requests", { p_limit: 4 }) : Promise.resolve({ data: [] as never[] }),
+    supabase
+      .from("request_allocations")
+      .select("id, request:requests(title, slug), date:request_dates(on_date)")
+      .eq("volunteer_id", user.id)
+      .eq("status", "completed")
+      .order("updated_at", { ascending: false })
+      .limit(5),
+    supabase.from("volunteer_profiles").select("phone, area, district_id, available_weekdays, available_any_day, can_help_anything, bio, emergency_contact_phone").eq("user_id", user.id).maybeSingle(),
+    supabase.from("volunteer_languages").select("user_id", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("volunteer_categories").select("user_id", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null),
+    getReferenceData(),
   ]);
+
+  // Profile completeness (encouragement only — nothing is required beyond onboarding).
+  const checks = [
+    Boolean(vp?.phone),
+    Boolean(vp?.area && vp?.district_id),
+    Boolean(vp?.available_any_day || (vp?.available_weekdays ?? []).length),
+    Boolean(vp?.can_help_anything || (catCount ?? 0) > 0),
+    (langCount ?? 0) > 0,
+    Boolean(vp?.emergency_contact_phone),
+    Boolean(vp?.bio),
+  ];
+  const completeness = vp ? Math.round((checks.filter(Boolean).length / checks.length) * 100) : 0;
+  const catName = new Map(reference.categories.map((c) => [c.id, label(c, locale)]));
+  const distName = new Map(reference.districts.map((d) => [d.id, label(d, locale)]));
 
   const upcoming = (allocs ?? [])
     .filter((a) => a.date && a.request && a.date.on_date >= today)
@@ -94,6 +123,31 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {/* Shortcuts */}
+      <nav aria-label={t("dashboard.shortcuts")}>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            { href: "/notifications", icon: Bell, label: t("dashboard.link.notifications"), badge: unread ?? 0 },
+            { href: "/messages", icon: MessageSquare, label: t("dashboard.link.messages"), badge: 0 },
+            { href: "/settings", icon: BellRing, label: t("dashboard.link.phone"), badge: 0 },
+            { href: "/profile", icon: UserRound, label: t("dashboard.link.profile"), badge: 0 },
+          ].map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="flex min-h-14 items-center gap-2 rounded-xl border bg-card px-3 py-2 font-medium hover:bg-secondary">
+                <l.icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                <span className="flex-1 leading-tight">{l.label}</span>
+                {l.badge ? (
+                  <span className="rounded-full bg-accent px-2 text-xs font-bold leading-5 text-accent-foreground">
+                    {l.badge}
+                    <span className="sr-only"> {t("dashboard.unread")}</span>
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       {user.status === "pending" ? (
         <section aria-labelledby="pending-title" className="rounded-2xl border bg-card p-6">
           <h2 id="pending-title" className="font-sans text-xl font-semibold">
@@ -129,6 +183,42 @@ export default async function DashboardPage() {
         )}
       </section>
 
+      {active ? (
+        <section aria-labelledby="match-title" className="space-y-3">
+          <h2 id="match-title" className="flex items-center gap-2 font-sans text-2xl font-semibold">
+            <Sparkles className="size-6 text-primary" aria-hidden="true" /> {t("dashboard.forYouTitle")}
+          </h2>
+          {(matches ?? []).length === 0 ? (
+            <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">{t("dashboard.forYouEmpty")}</p>
+          ) : (
+            <ul className="space-y-3">
+              {(matches ?? []).map((m) => (
+                <li key={m.id}>
+                  <Link href={`/opportunities/${m.slug}`} className={`block rounded-xl border p-4 hover:shadow-md ${m.urgency === "urgent" ? "border-accent bg-accent-soft" : "bg-card"}`}>
+                    <span className="block font-semibold">{m.title}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                      <span>{catName.get(m.category_id)}</span>
+                      {m.district_id || m.city ? (
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="size-4" aria-hidden="true" /> {m.city || distName.get(m.district_id ?? 0)}
+                        </span>
+                      ) : null}
+                      {m.first_date ? <span>{formatDateRange(m.first_date, m.first_date, locale)}</span> : null}
+                    </span>
+                    <span className="mt-2 flex flex-wrap gap-2 text-xs font-medium">
+                      {m.urgency === "urgent" ? <Badge variant="accent">{t("dashboard.urgent")}</Badge> : null}
+                      {m.match_place ? <Badge variant="outline">{t("dashboard.matchPlace")}</Badge> : null}
+                      {m.match_skill ? <Badge variant="outline">{t("dashboard.matchSkill")}</Badge> : null}
+                      <span className="text-muted-foreground">{t("dashboard.openSpots", { count: m.open_spots })}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
       <section aria-labelledby="interest-title" className="space-y-3">
         <h2 id="interest-title" className="font-sans text-2xl font-semibold">
           {t("assignments.interestsTitle")}
@@ -151,6 +241,47 @@ export default async function DashboardPage() {
           </ul>
         )}
       </section>
+
+      {(past ?? []).length ? (
+        <section aria-labelledby="past-title" className="space-y-3">
+          <h2 id="past-title" className="flex items-center gap-2 font-sans text-2xl font-semibold">
+            <Award className="size-6 text-primary" aria-hidden="true" /> {t("dashboard.pastTitle")}
+          </h2>
+          <p className="text-muted-foreground">{t("dashboard.pastThanks", { count: completed ?? 0 })}</p>
+          <ul className="space-y-2">
+            {(past ?? []).map((p) =>
+              p.request ? (
+                <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border bg-card p-3">
+                  <span className="font-medium">{p.request.title}</span>
+                  {p.date ? <span className="text-sm text-muted-foreground">{formatDateRange(p.date.on_date, p.date.on_date, locale)}</span> : null}
+                </li>
+              ) : null,
+            )}
+          </ul>
+        </section>
+      ) : null}
+
+      {user.onboardingDone && vp && completeness < 100 ? (
+        <section aria-labelledby="complete-title" className="space-y-3 rounded-2xl border bg-card p-5">
+          <h2 id="complete-title" className="font-sans text-xl font-semibold">
+            {t("dashboard.completenessTitle", { percent: completeness })}
+          </h2>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={completeness}
+            aria-labelledby="complete-title"
+            className="h-3 overflow-hidden rounded-full bg-secondary"
+          >
+            <div className="h-full rounded-full bg-primary" style={{ width: `${completeness}%` }} />
+          </div>
+          <p className="text-muted-foreground">{t("dashboard.completenessHint")}</p>
+          <Button asChild variant="outline">
+            <Link href="/profile">{t("dashboard.completeNow")}</Link>
+          </Button>
+        </section>
+      ) : null}
 
       <Button asChild size="lg" variant="outline">
         <Link href="/opportunities">

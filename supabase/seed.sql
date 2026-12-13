@@ -67,7 +67,7 @@ with grants(role_key, perm) as (values
   ('admin', 'users.view'), ('admin', 'volunteers.view'), ('admin', 'requests.view_all'),
   ('admin', 'requests.create'), ('admin', 'requests.edit'), ('admin', 'requests.publish'),
   ('admin', 'interests.view'), ('admin', 'allocations.manage'), ('admin', 'requests.complete'),
-  ('admin', 'messages.send'), ('admin', 'alerts.view'), ('admin', 'analytics.view'),
+  ('admin', 'messages.send'), ('admin', 'alerts.view'), ('admin', 'analytics.view'), ('admin', 'flags.view'), ('admin', 'flags.manage'),
 
   ('request_manager', 'requests.view_all'), ('request_manager', 'requests.create'),
   ('request_manager', 'requests.edit'), ('request_manager', 'requests.publish'),

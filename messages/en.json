@@ -236,7 +236,10 @@
     "commentInvalid": "Please write a comment (up to 2000 characters).",
     "duplicateSend": "This announcement was just sent. To avoid duplicates, it wasn't sent again.",
     "pushNotConfigured": "Phone notifications aren't set up on the server yet.",
-    "pushFailed": "We couldn't send to this device. Please turn notifications off and on again."
+    "pushFailed": "We couldn't send to this device. Please turn notifications off and on again.",
+    "flagInvalid": "Please write a reason (3–200 characters).",
+    "flagNoteRequired": "Please write a short note explaining the decision.",
+    "invalidThresholds": "Each number must be between 1 and 3650 days."
   },
   "offline": {
     "title": "You're offline",
@@ -265,7 +268,26 @@
     "completeProfile": "Complete your volunteer profile",
     "onboardingTitle": "Tell us how you would like to help",
     "onboardingLead": "The step-by-step volunteer profile (with “Join by speaking”) is being built in the next phase. Your account is safely created.",
-    "goToDashboard": "Go to my dashboard"
+    "goToDashboard": "Go to my dashboard",
+    "shortcuts": "Shortcuts",
+    "unread": "unread",
+    "link": {
+      "notifications": "Notifications",
+      "messages": "Messages",
+      "phone": "Phone notifications",
+      "profile": "My profile"
+    },
+    "forYouTitle": "Requests for you",
+    "forYouEmpty": "Nothing new near you right now. We'll let you know when someone needs help.",
+    "urgent": "Urgent",
+    "matchPlace": "Near you",
+    "matchSkill": "Matches your skills",
+    "openSpots": "{count, plural, =1 {1 place open} other {# places open}}",
+    "pastTitle": "Your contributions",
+    "pastThanks": "{count, plural, =1 {You have helped once. Thank you!} other {You have helped # times. Thank you!}}",
+    "completenessTitle": "Your profile is {percent}% complete",
+    "completenessHint": "A complete profile helps coordinators match you with the right requests.",
+    "completeNow": "Complete my profile"
   },
   "legal": {
     "privacyTitle": "Our privacy promise",
@@ -564,7 +586,11 @@
       "requests": "Requests",
       "categories": "Kinds of help",
       "inbox": "Coordinators' inbox",
-      "announcements": "Announcements"
+      "announcements": "Announcements",
+      "analytics": "Analytics",
+      "engagement": "Volunteer engagement",
+      "flags": "Flags",
+      "settings": "Settings"
     },
     "approveNamed": "Approve {name}",
     "approved": "{name} is approved. Welcome to the team!",
@@ -594,7 +620,9 @@
       "comments": "{count} comments",
       "messages": "{count} messages",
       "interestsLabel": "Interests shown",
-      "allocationsLabel": "Assignments"
+      "allocationsLabel": "Assignments",
+      "completedLabel": "Assignments completed",
+      "requests": "{count, plural, =1 {1 request created} other {# requests created}}"
     },
     "reason": "Reason (for the record)",
     "confirm": "Confirm",
@@ -805,7 +833,17 @@
       "categories_manage": "Manage assistance categories",
       "posters_manage": "Manage poster templates"
     },
-    "alertsTitle": "Needs attention"
+    "alertsTitle": "Needs attention",
+    "workTitle": "Today's work",
+    "seeAnalytics": "See analytics",
+    "work": {
+      "upcoming": "Upcoming requests",
+      "new": "Published this week",
+      "needVolunteers": "Still need volunteers",
+      "pendingInterests": "Offers waiting for a decision",
+      "urgent": "Urgent requests",
+      "awaiting": "Waiting for completion check"
+    }
   },
   "requestStatus": {
     "draft": "Draft",
@@ -1430,5 +1468,248 @@
     "testTitle": "Agathiran test notification",
     "testBody": "Notifications are working. Thank you!",
     "testSent": "Test sent — check your notifications."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "lead": "How requests, volunteers and help are going. Click any number to see the list behind it.",
+    "loadFailed": "Couldn't load analytics for these filters.",
+    "reset": "Reset filters",
+    "filter": {
+      "period": "Period",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "last365": "Last 12 months",
+      "custom": "Custom dates",
+      "from": "From",
+      "to": "To",
+      "district": "District",
+      "allDistricts": "All districts",
+      "myDistricts": "My districts",
+      "kind": "Kind of help",
+      "allKinds": "All kinds",
+      "apply": "Apply"
+    },
+    "showing": "Showing {from} – {to}",
+    "customHint": "choose “Custom dates” to use the dates you typed",
+    "inPeriod": "in this period",
+    "attention": {
+      "title": "Needs attention (next 7 days)",
+      "none": "All requests in the next 7 days have enough volunteers.",
+      "line": "{kind} needed in {place} {days, plural, =0 {today} =1 {tomorrow} other {in # days}}",
+      "filled": "Only {filled} of {needed} places filled",
+      "offers": "{count, plural, =0 {no offers yet} =1 {1 offer} other {# offers}}"
+    },
+    "people": {
+      "title": "People",
+      "total": "Registered users",
+      "staff": "Admins and staff",
+      "volunteers": "Volunteers",
+      "pending": "Waiting for approval",
+      "active": "Active volunteers",
+      "activeHint": "active or engaged",
+      "engaged": "Engaged (helping recently)",
+      "new": "New",
+      "low": "Low engagement",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "joined": "Joined in this period"
+    },
+    "requests": {
+      "title": "Requests",
+      "note": "Live counts, except where marked “in this period”.",
+      "draft": "Drafts",
+      "published": "Published",
+      "upcoming": "Upcoming",
+      "unfilled": "No volunteers yet",
+      "partial": "Partly filled",
+      "full": "Fully allocated",
+      "urgent": "Urgent",
+      "awaiting": "Waiting for completion check",
+      "past": "Past",
+      "completed": "Completed",
+      "notCompleted": "Not completed",
+      "cancelled": "Cancelled"
+    },
+    "volunteering": {
+      "title": "Volunteering",
+      "showedInterest": "Offered to help",
+      "allocated": "Were allocated",
+      "completed": "Completed assignments",
+      "withdrew": "Withdrew",
+      "never": "Have never offered to help"
+    },
+    "activity": {
+      "title": "Visiting vs. helping",
+      "note": "Logging in is not the same as contributing — these are counted separately.",
+      "visiting": "Visiting the app",
+      "logins": "Logins",
+      "peopleLoggedIn": "Volunteers who logged in",
+      "helping": "Helping",
+      "peopleContributing": "Volunteers who contributed",
+      "interests": "Offers to help",
+      "assignments": "Assignments completed",
+      "peopleHelped": "People helped",
+      "shares": "Requests shared",
+      "actions": "Meaningful actions"
+    },
+    "trend": {
+      "title": "Last 6 months",
+      "requests": "Requests",
+      "interests": "Offers to help",
+      "completed": "Completed assignments",
+      "month": "Month"
+    },
+    "showTable": "Show as a table",
+    "byKind": "By kind of help",
+    "byDistrict": "By district (top 8)",
+    "requestsWord": "requests",
+    "completedWord": "completed",
+    "noData": "No requests in this period."
+  },
+  "engagement": {
+    "title": "Volunteer engagement",
+    "lead": "Who is active, who has gone quiet, and who helps the most. Logins and actual help are shown separately.",
+    "thresholds": "Thresholds",
+    "segmentsLabel": "Quick groups",
+    "segment": {
+      "all": "Everyone",
+      "active": "Active",
+      "inactive": "Inactive or low",
+      "recent": "Joined in last 30 days",
+      "never_interested": "Never offered to help",
+      "regular": "Help regularly (3+)",
+      "repeat_withdrawals": "Withdrew 2+ times",
+      "accepted": "Accepted an assignment",
+      "completed": "Completed an assignment",
+      "archived": "Archived"
+    },
+    "search": "Search volunteers",
+    "searchPlaceholder": "Search by name…",
+    "sortLabel": "Sort by",
+    "sort": {
+      "last_meaningful_desc": "Recently contributed",
+      "last_meaningful_asc": "Longest without contributing",
+      "last_login_desc": "Recently visited",
+      "last_login_asc": "Longest without visiting",
+      "completed_desc": "Most assignments completed",
+      "interests_desc": "Most offers to help",
+      "withdrawals_desc": "Most withdrawals",
+      "joined_desc": "Newest",
+      "name_asc": "Name (A–Z)"
+    },
+    "clear": "Clear filters",
+    "count": "{count, plural, =0 {No volunteers} =1 {1 volunteer} other {# volunteers}}",
+    "empty": "No volunteers match these filters.",
+    "never": "Never",
+    "noName": "(no name)",
+    "col": {
+      "name": "Name",
+      "level": "Engagement",
+      "lastVisit": "Last visit",
+      "visits30": "Visits (30 days)",
+      "lastContribution": "Last contribution",
+      "offers": "Offers",
+      "accepted": "Accepted",
+      "completed": "Completed",
+      "withdrawals": "Withdrawals"
+    },
+    "export": "Download CSV",
+    "exported": "{count, plural, =1 {Downloaded 1 row.} other {Downloaded # rows.}}",
+    "recalculate": "Recalculate now",
+    "recalculated": "{count, plural, =0 {Everyone is already up to date.} =1 {1 volunteer updated.} other {# volunteers updated.}}",
+    "csv": {
+      "name": "Name",
+      "email": "Email",
+      "district": "District",
+      "account_status": "Account status",
+      "engagement": "Engagement",
+      "approved_on": "Approved on",
+      "last_login": "Last login",
+      "last_visit": "Last visit",
+      "logins_total": "Logins (total)",
+      "visits_30_days": "Visits (30 days)",
+      "last_contribution": "Last contribution",
+      "last_offer_to_help": "Last offer to help",
+      "offers_to_help": "Offers to help",
+      "allocations_accepted": "Assignments accepted",
+      "assignments_completed": "Assignments completed",
+      "withdrawals": "Withdrawals"
+    }
+  },
+  "flags": {
+    "title": "Suspicious-user flags",
+    "sectionTitle": "Private flags",
+    "privacyNote": "Flags are private notes for authorised admins. They never change the person's status, never block allocation, and the person cannot see them.",
+    "noneForUser": "No flags for this person.",
+    "tabsLabel": "Flag lists",
+    "tab": {
+      "open": "Open",
+      "resolved": "Resolved"
+    },
+    "emptyOpen": "No open flags.",
+    "emptyResolved": "No resolved flags yet.",
+    "flagButton": "Flag account",
+    "flagTitle": "Flag {name}?",
+    "flagExplain": "This only adds a private note for admins. The account keeps working as normal.",
+    "reason": "Reason",
+    "reasonHint": "Short and factual, e.g. “Same phone number as another account”.",
+    "internalMessage": "Private details",
+    "internalHint": "Only admins with flag access can read this.",
+    "optional": "optional",
+    "flagConfirm": "Add flag",
+    "flagged": "Flag added.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "flaggedBy": "Flagged by {name} · {when}",
+    "resolution": "Decision",
+    "resolvedBy": "By {name} · {when}",
+    "review": "Review",
+    "newStatus": "Status",
+    "note": "Note",
+    "save": "Save",
+    "updated": "Flag updated.",
+    "status": {
+      "open": "Open",
+      "under_review": "Under review",
+      "cleared": "Cleared",
+      "confirmed": "Confirmed"
+    },
+    "statusHint": {
+      "open": "Not looked at yet.",
+      "under_review": "Someone is checking this.",
+      "cleared": "Nothing wrong found. A note is required.",
+      "confirmed": "The concern was correct. Decide any action separately (pause or archive the account). A note is required."
+    }
+  },
+  "settingsAdmin": {
+    "title": "Settings",
+    "lead": "Platform settings for the Super Admin.",
+    "engagementTitle": "Engagement thresholds",
+    "engagementLead": "These are starting suggestions — adjust them to how your volunteers actually help. Saving recalculates everyone immediately.",
+    "days": "days",
+    "save": "Save and recalculate",
+    "saved": "{count, plural, =0 {Saved. No one's level changed.} =1 {Saved. 1 volunteer's level changed.} other {Saved. # volunteers' levels changed.}}",
+    "field": {
+      "new_days": "“New” for",
+      "no_login_days": "No visit for",
+      "no_activity_days": "No contribution for",
+      "no_interest_days": "No offer to help for"
+    },
+    "hint": {
+      "new_days": "Days after approval that a volunteer counts as new.",
+      "no_login_days": "After this, a volunteer is “low engagement”.",
+      "no_activity_days": "With no visits either, a volunteer becomes “inactive”.",
+      "no_interest_days": "After this without offering to help, a volunteer is “low engagement”."
+    },
+    "levelsTitle": "How levels are decided",
+    "level": {
+      "new": "Approved in the last {new_days} days.",
+      "engaged": "Accepted or completed an assignment in the last {no_interest_days} days.",
+      "active": "Visiting and offering to help regularly.",
+      "low_engagement": "No visit for {no_login_days} days, or no offer to help for {no_interest_days} days.",
+      "inactive": "No contribution for {no_activity_days} days and no visit for {no_login_days} days.",
+      "archived": "Archived by an admin. History is kept; can be restored."
+    },
+    "schedule": "Levels are recalculated every night at 2:30 am."
   }
 }
