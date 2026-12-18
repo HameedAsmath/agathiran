@@ -11,11 +11,16 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 import { COMFORT_COOKIE } from "@/lib/preferences";
+import { RoleBadge, visibleRoles, type RoleInfo } from "@/components/admin/role-badge";
 
 export async function SiteHeader() {
   const t = await getTranslations();
   const comfort = (await cookies()).get(COMFORT_COOKIE)?.value === "large";
   const user = isSupabaseConfigured() ? await getCurrentUser() : null;
+  // The signed-in person's roles as tags ("Super Admin", "Admin", …).
+  const roleTags: RoleInfo[] = visibleRoles(
+    (user?.roleNames ?? []).map((r) => ({ key: r.key, label: user?.locale === "ta" && r.name_ta ? r.name_ta : r.name })),
+  );
   let unread = 0;
   if (user) {
     const { count } = await (await createClient()).from("notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null);
@@ -61,8 +66,9 @@ export async function SiteHeader() {
             <DisplaySettingsMenu comfort={comfort} />
           </div>
           {user ? <NotificationBell userId={user.id} initial={unread} /> : null}
+          {user && roleTags[0] ? <RoleBadge role={roleTags[0]} size="sm" className="hidden md:inline-flex" /> : null}
           {user ? (
-            <UserMenu name={user.fullName || user.email || ""} isStaff={user.isStaff} />
+            <UserMenu name={user.fullName || user.email || ""} isStaff={user.isStaff} roles={roleTags} />
           ) : (
             <div className="hidden items-center gap-1.5 sm:flex">
               <Button asChild variant="ghost">
@@ -73,7 +79,7 @@ export async function SiteHeader() {
               </Button>
             </div>
           )}
-          <MobileNav links={links} signedIn={Boolean(user)} isStaff={Boolean(user?.isStaff)} comfort={comfort} />
+          <MobileNav links={links} signedIn={Boolean(user)} isStaff={Boolean(user?.isStaff)} comfort={comfort} roles={roleTags} />
         </div>
       </div>
     </header>

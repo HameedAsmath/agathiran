@@ -65,6 +65,8 @@ export function RequestEditor({ initial, categories, districts, locations, langu
   const { register, control, setValue, getValues, setError, clearErrors, formState, reset } = form;
   const dates = useFieldArray({ control, name: "dates" });
   const values = useWatch({ control }) as RequestFormInput;
+  // Shown faintly in each day's "Volunteers needed" box: what blank means.
+  const usualVolunteers = Number(values.volunteers_needed) || 0;
   const errors = formState.errors as Record<string, { message?: string } | undefined> & {
     dates?: Array<Record<string, { message?: string }>>;
   };
@@ -273,7 +275,7 @@ export function RequestEditor({ initial, categories, districts, locations, langu
 
       {/* ---------------- Dates ---------------- */}
       <Section title={t("sections.dates")} lead={t("datesLead")}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <FormField id="default_start_time" label={t("startTime")} error={err("default_start_time")}>
             {(a) => <Input {...a} type="time" {...register("default_start_time")} />}
           </FormField>
@@ -294,27 +296,30 @@ export function RequestEditor({ initial, categories, districts, locations, langu
         <ol className="space-y-3">
           {dates.fields.map((f, i) => (
             <li key={f.id} className="rounded-xl border bg-background p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <p className="font-semibold">{t("dayN", { n: i + 1 })}</p>
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold">{t("dayN", { n: i + 1 })}</p>
+                  <p className="text-sm text-muted-foreground">{t("dayBlankHint")}</p>
+                </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => dates.remove(i)} aria-label={t("removeDay", { n: i + 1 })}>
                   <Trash2 aria-hidden="true" />
                 </Button>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <FormField id={`dates.${i}.on_date`} label={t("date")} error={dateErr(i, "on_date")} required>
                   {(a) => <Input {...a} type="date" {...register(`dates.${i}.on_date`)} />}
                 </FormField>
                 <FormField id={`dates.${i}.subject`} label={t("subjectOrTask")} optionalLabel={tc("optional")}>
                   {(a) => <Input {...a} maxLength={120} {...register(`dates.${i}.subject`)} />}
                 </FormField>
-                <FormField id={`dates.${i}.start_time`} label={t("startOverride")} hint={t("blankUsesDefault")} error={dateErr(i, "start_time")}>
+                <FormField id={`dates.${i}.start_time`} label={t("startOverride")} error={dateErr(i, "start_time")}>
                   {(a) => <Input {...a} type="time" {...register(`dates.${i}.start_time`)} />}
                 </FormField>
                 <FormField id={`dates.${i}.end_time`} label={t("endOverride")} error={dateErr(i, "end_time")}>
                   {(a) => <Input {...a} type="time" {...register(`dates.${i}.end_time`)} />}
                 </FormField>
                 {showField("writing_language") ? (
-                  <FormField id={`dates.${i}.writing_language`} label={t("writingLanguage")}>
+                  <FormField id={`dates.${i}.writing_language`} label={t("dayLanguage")}>
                     {(a) => (
                       <NativeSelect {...a} {...register(`dates.${i}.writing_language`)}>
                         <option value="">{t("sameAsRequest")}</option>
@@ -327,8 +332,18 @@ export function RequestEditor({ initial, categories, districts, locations, langu
                     )}
                   </FormField>
                 ) : null}
-                <FormField id={`dates.${i}.volunteers_needed`} label={t("volunteersThisDay")} hint={t("blankUsesDefault")}>
-                  {(a) => <Input {...a} type="number" min={1} max={200} inputMode="numeric" {...register(`dates.${i}.volunteers_needed`)} />}
+                <FormField id={`dates.${i}.volunteers_needed`} label={t("volunteersThisDay")}>
+                  {(a) => (
+                    <Input
+                      {...a}
+                      type="number"
+                      min={1}
+                      max={200}
+                      inputMode="numeric"
+                      placeholder={usualVolunteers ? String(usualVolunteers) : undefined}
+                      {...register(`dates.${i}.volunteers_needed`)}
+                    />
+                  )}
                 </FormField>
                 <FormField id={`dates.${i}.note`} label={t("dayNote")} optionalLabel={tc("optional")} className="sm:col-span-2">
                   {(a) => <Input {...a} maxLength={500} {...register(`dates.${i}.note`)} />}

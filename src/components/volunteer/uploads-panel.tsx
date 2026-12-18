@@ -95,6 +95,8 @@ export function UploadsPanel({ userId, avatarUrl, verificationStatus, documents 
             ref={avatarInput}
             id="avatar-file"
             type="file"
+            tabIndex={-1}
+            aria-label={t("photoTitle")}
             accept={IMAGE_TYPES.join(",")}
             className="sr-only"
             onChange={(e) => onAvatar(e.target.files?.[0])}
@@ -129,6 +131,8 @@ export function UploadsPanel({ userId, avatarUrl, verificationStatus, documents 
           ref={docInput}
           id="proof-file"
           type="file"
+          tabIndex={-1}
+          aria-label={t("proofTitle")}
           accept={DOC_TYPES.join(",")}
           className="sr-only"
           onChange={(e) => onDocument(e.target.files?.[0])}

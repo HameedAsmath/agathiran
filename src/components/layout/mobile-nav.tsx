@@ -7,17 +7,20 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { DisplaySettingsMenu } from "./preferences-menu";
+import { RoleBadges, type RoleInfo } from "@/components/admin/role-badge";
 
 export function MobileNav({
   links,
   signedIn,
   isStaff,
   comfort,
+  roles = [],
 }: {
   links: { href: string; label: string }[];
   signedIn: boolean;
   isStaff: boolean;
   comfort: boolean;
+  roles?: RoleInfo[];
 }) {
   const t = useTranslations();
   const [open, setOpen] = React.useState(false);
@@ -32,6 +35,7 @@ export function MobileNav({
       </SheetTrigger>
       <SheetContent side="right" closeLabel={t("common.closeMenu")}>
         <SheetTitle>{t("meta.trustName")}</SheetTitle>
+        {signedIn && roles.length ? <RoleBadges roles={roles} size="sm" /> : null}
         <SheetDescription className="sr-only">{t("nav.mainNavigation")}</SheetDescription>
         <nav aria-label={t("nav.mainNavigation")}>
           <ul className="flex flex-col gap-1">

@@ -4,26 +4,61 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Lock, Plus, ShieldAlert, Trash2 } from "lucide-react";
-import { createRoleAction, deleteRoleAction, setRolePermissionsAction } from "@/app/(site)/admin/actions";
+import {
+  createRoleAction,
+  deleteRoleAction,
+  setRolePermissionsAction,
+} from "@/app/(site)/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/ui/form-field";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAdminAction } from "./use-sensitive-action";
+import { OptionGroup } from "@/components/ui/option-group";
 
-type Permission = { key: string; module: string; label: string; description: string | null; is_sensitive: boolean };
-type Role = { id: string; key: string; name: string; description: string | null; is_system: boolean; members: number; permissions: string[] };
+type Permission = {
+  key: string;
+  module: string;
+  label: string;
+  description: string | null;
+  is_sensitive: boolean;
+};
+type Role = {
+  id: string;
+  key: string;
+  name: string;
+  description: string | null;
+  is_system: boolean;
+  members: number;
+  permissions: string[];
+};
 
 const FIXED = ["super_admin", "volunteer"];
 
-export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions: Permission[] }) {
+export function RoleEditor({
+  roles,
+  permissions,
+}: {
+  roles: Role[];
+  permissions: Permission[];
+}) {
   const t = useTranslations("admin");
   const tc = useTranslations("common");
   const router = useRouter();
   const { run, pending, dialog } = useAdminAction();
-  const [selectedId, setSelectedId] = React.useState<string | undefined>(roles.find((r) => !FIXED.includes(r.key))?.id ?? roles[0]?.id);
+  const [selectedId, setSelectedId] = React.useState<string | undefined>(
+    roles.find((r) => !FIXED.includes(r.key))?.id ?? roles[0]?.id,
+  );
   const selected = roles.find((r) => r.id === selectedId);
-  const [checked, setChecked] = React.useState<Set<string>>(new Set(selected?.permissions));
+  const [checked, setChecked] = React.useState<Set<string>>(
+    new Set(selected?.permissions),
+  );
   const [creating, setCreating] = React.useState(false);
   const [newName, setNewName] = React.useState("");
   const [newDesc, setNewDesc] = React.useState("");
@@ -36,7 +71,9 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
 
   const modules = Array.from(new Set(permissions.map((p) => p.module)));
   const fixed = selected ? FIXED.includes(selected.key) : true;
-  const dirty = selected ? [...checked].sort().join() !== [...selected.permissions].sort().join() : false;
+  const dirty = selected
+    ? [...checked].sort().join() !== [...selected.permissions].sort().join()
+    : false;
 
   const toggle = (key: string) =>
     setChecked((prev) => {
@@ -60,64 +97,138 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
               >
                 <span className="flex-1">
                   <span className="block font-semibold">{r.name}</span>
-                  <span className="block text-xs opacity-80">{t("memberCount", { count: r.members })}</span>
+                  <span className="block text-xs opacity-80">
+                    {t("memberCount", { count: r.members })}
+                  </span>
                 </span>
-                {r.is_system ? <Lock className="size-4" aria-label={t("systemRole")} /> : null}
+                {r.is_system ? (
+                  <Lock className="size-4" aria-label={t("systemRole")} />
+                ) : null}
               </button>
             </li>
           ))}
         </ul>
-        <Button variant="outline" className="w-full" onClick={() => setCreating(true)}>
+        <Button
+          variant="outline"
+          className="w-full"
+          onClick={() => setCreating(true)}
+        >
           <Plus aria-hidden="true" /> {t("newRole")}
         </Button>
       </div>
 
       {selected ? (
-        <section aria-labelledby="matrix-title" className="rounded-2xl border bg-card p-5">
+        <section
+          aria-labelledby="matrix-title"
+          className="rounded-2xl border bg-card p-5"
+        >
           <div className="flex flex-wrap items-start gap-3">
             <div className="flex-1">
               <h2 id="matrix-title" className="font-sans text-xl font-semibold">
                 {selected.name}
               </h2>
-              {selected.description ? <p className="text-muted-foreground">{selected.description}</p> : null}
+              {selected.description ? (
+                <p className="text-muted-foreground">{selected.description}</p>
+              ) : null}
             </div>
             {!selected.is_system ? (
-              <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setConfirmDelete(true)}
+              >
                 <Trash2 aria-hidden="true" /> {t("deleteRole")}
               </Button>
             ) : null}
           </div>
           {fixed ? (
-            <p className="mt-3 rounded-lg bg-secondary p-3 text-sm">{selected.key === "super_admin" ? t("superAdminAll") : t("volunteerFixed")}</p>
+            <p className="mt-3 rounded-lg bg-secondary p-3 text-sm">
+              {selected.key === "super_admin"
+                ? t("superAdminAll")
+                : t("volunteerFixed")}
+            </p>
           ) : null}
-          <div className="mt-4 space-y-5">
-            {modules.map((m) => (
-              <fieldset key={m} disabled={fixed}>
-                <legend className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">{t(`modules.${m}`)}</legend>
-                <div className="grid gap-2 md:grid-cols-2">
-                  {permissions
-                    .filter((p) => p.module === m)
-                    .map((p) => {
-                      const on = selected.key === "super_admin" || checked.has(p.key);
-                      return (
-                        <label
-                          key={p.key}
-                          className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:disabled]:cursor-not-allowed"
-                        >
-                          <input type="checkbox" className="mt-1 size-5 accent-[var(--primary)]" checked={on} onChange={() => toggle(p.key)} />
-                          <span>
-                            <span className="flex items-center gap-1.5 font-medium">
-                              {t.has(`perm.${p.key.replace(".", "_")}`) ? t(`perm.${p.key.replace(".", "_")}`) : p.label}
-                              {p.is_sensitive ? <ShieldAlert className="size-4 text-warning" aria-label={t("sensitive")} /> : null}
+          <div className="mt-4 space-y-3">
+            {modules.map((m) => {
+              const inModule = permissions.filter((p) => p.module === m);
+              const onCount = inModule.filter(
+                (p) => selected?.key === "super_admin" || checked.has(p.key),
+              ).length;
+              return (
+                <OptionGroup
+                  key={m}
+                  legend={t(`modules.${m}`)}
+                  total={inModule.length}
+                  selectedCount={onCount}
+                  selectedLabels={inModule
+                    .filter((p) => checked.has(p.key))
+                    .map((p) =>
+                      t.has(`perm.${p.key.replace(".", "_")}`)
+                        ? t(`perm.${p.key.replace(".", "_")}`)
+                        : p.label,
+                    )}
+                  onSelectAll={() =>
+                    setChecked(
+                      (cur) => new Set([...cur, ...inModule.map((p) => p.key)]),
+                    )
+                  }
+                  onClear={() =>
+                    setChecked(
+                      (cur) =>
+                        new Set(
+                          [...cur].filter(
+                            (k) => !inModule.some((p) => p.key === k),
+                          ),
+                        ),
+                    )
+                  }
+                  showSelectAll={!fixed && inModule.length > 1}
+                  collapsible
+                  defaultOpen={false}
+                >
+                  <div className="mt-2 grid gap-2 md:grid-cols-2">
+                    {permissions
+                      .filter((p) => p.module === m)
+                      .map((p) => {
+                        const on =
+                          selected.key === "super_admin" || checked.has(p.key);
+                        return (
+                          <label
+                            key={p.key}
+                            className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:disabled]:cursor-not-allowed"
+                          >
+                            <input
+                              type="checkbox"
+                              className="mt-1 size-5 accent-[var(--primary)]"
+                              checked={on}
+                              disabled={fixed}
+                              onChange={() => toggle(p.key)}
+                            />
+                            <span>
+                              <span className="flex items-center gap-1.5 font-medium">
+                                {t.has(`perm.${p.key.replace(".", "_")}`)
+                                  ? t(`perm.${p.key.replace(".", "_")}`)
+                                  : p.label}
+                                {p.is_sensitive ? (
+                                  <ShieldAlert
+                                    className="size-4 text-warning"
+                                    aria-label={t("sensitive")}
+                                  />
+                                ) : null}
+                              </span>
+                              {p.description ? (
+                                <span className="block text-sm text-muted-foreground">
+                                  {p.description}
+                                </span>
+                              ) : null}
                             </span>
-                            {p.description ? <span className="block text-sm text-muted-foreground">{p.description}</span> : null}
-                          </span>
-                        </label>
-                      );
-                    })}
-                </div>
-              </fieldset>
-            ))}
+                          </label>
+                        );
+                      })}
+                  </div>
+                </OptionGroup>
+              );
+            })}
           </div>
           {!fixed ? (
             <div className="sticky bottom-0 mt-5 flex gap-2 border-t bg-card pt-4">
@@ -125,13 +236,20 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
                 disabled={!dirty}
                 loading={pending}
                 onClick={async () => {
-                  const res = await run(() => setRolePermissionsAction(selected.id, [...checked]), t("permissionsSaved"));
+                  const res = await run(
+                    () => setRolePermissionsAction(selected.id, [...checked]),
+                    t("permissionsSaved"),
+                  );
                   if (res?.ok) router.refresh();
                 }}
               >
                 {t("savePermissions")}
               </Button>
-              <Button variant="ghost" disabled={!dirty} onClick={() => setChecked(new Set(selected.permissions))}>
+              <Button
+                variant="ghost"
+                disabled={!dirty}
+                onClick={() => setChecked(new Set(selected.permissions))}
+              >
                 {tc("cancel")}
               </Button>
             </div>
@@ -144,7 +262,10 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              const res = await run(() => createRoleAction({ name: newName, description: newDesc }), t("roleCreated"));
+              const res = await run(
+                () => createRoleAction({ name: newName, description: newDesc }),
+                t("roleCreated"),
+              );
               if (res?.ok) {
                 setCreating(false);
                 setNewName("");
@@ -159,17 +280,44 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
             <DialogDescription>{t("newRoleHint")}</DialogDescription>
             <div className="mt-4 space-y-4">
               <FormField id="role-name" label={t("roleName")} required>
-                {(a) => <Input {...a} value={newName} minLength={3} maxLength={60} onChange={(e) => setNewName(e.target.value)} />}
+                {(a) => (
+                  <Input
+                    {...a}
+                    value={newName}
+                    minLength={3}
+                    maxLength={60}
+                    onChange={(e) => setNewName(e.target.value)}
+                  />
+                )}
               </FormField>
-              <FormField id="role-desc" label={t("roleDescription")} optionalLabel={tc("optional")}>
-                {(a) => <Input {...a} value={newDesc} maxLength={300} onChange={(e) => setNewDesc(e.target.value)} />}
+              <FormField
+                id="role-desc"
+                label={t("roleDescription")}
+                optionalLabel={tc("optional")}
+              >
+                {(a) => (
+                  <Input
+                    {...a}
+                    value={newDesc}
+                    maxLength={300}
+                    onChange={(e) => setNewDesc(e.target.value)}
+                  />
+                )}
               </FormField>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setCreating(false)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setCreating(false)}
+              >
                 {tc("cancel")}
               </Button>
-              <Button type="submit" disabled={newName.trim().length < 3} loading={pending}>
+              <Button
+                type="submit"
+                disabled={newName.trim().length < 3}
+                loading={pending}
+              >
                 {t("createRole")}
               </Button>
             </DialogFooter>
@@ -179,8 +327,12 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent closeLabel={tc("close")}>
-          <DialogTitle>{t("deleteRoleConfirm", { name: selected?.name ?? "" })}</DialogTitle>
-          <DialogDescription>{t("deleteRoleExplain", { count: selected?.members ?? 0 })}</DialogDescription>
+          <DialogTitle>
+            {t("deleteRoleConfirm", { name: selected?.name ?? "" })}
+          </DialogTitle>
+          <DialogDescription>
+            {t("deleteRoleExplain", { count: selected?.members ?? 0 })}
+          </DialogDescription>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setConfirmDelete(false)}>
               {tc("cancel")}
@@ -190,7 +342,10 @@ export function RoleEditor({ roles, permissions }: { roles: Role[]; permissions:
               loading={pending}
               onClick={async () => {
                 if (!selected) return;
-                const res = await run(() => deleteRoleAction(selected.id), t("roleDeleted"));
+                const res = await run(
+                  () => deleteRoleAction(selected.id),
+                  t("roleDeleted"),
+                );
                 if (res?.ok) {
                   setConfirmDelete(false);
                   select(roles[0]?.id);

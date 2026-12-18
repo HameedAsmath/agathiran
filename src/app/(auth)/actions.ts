@@ -70,7 +70,9 @@ export async function loginAction(input: unknown): Promise<ActionResult> {
     });
   }
 
-  const fallback = profile?.onboarding_done_at ? "/dashboard" : "/onboarding";
+  // Admins and staff land on the admin dashboard; volunteers on theirs (or onboarding).
+  // An explicit, safe `next` (e.g. a link they were sent) still wins.
+  const fallback = claims?.app_staff ? "/admin" : profile?.onboarding_done_at ? "/dashboard" : "/onboarding";
   return { ok: true, redirectTo: safeNextPath(parsed.data.next, fallback) };
 }
 
@@ -81,7 +83,7 @@ export async function signupAction(input: unknown): Promise<ActionResult<{ email
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -96,9 +98,25 @@ export async function signupAction(input: unknown): Promise<ActionResult<{ email
     },
   });
 
-  // Note: with email confirmation on, Supabase returns success for an existing
-  // email too (prevents account enumeration). We show the same screen either way.
   if (error) return { ok: false, error: authErrorKey(error) };
+
+  // Email confirmation is off for volunteers: Supabase signs them in straight away.
+  // Their account is still "pending" until a coordinator approves it.
+  if (data.session) {
+    const { data: claimData } = await supabase.auth.getClaims();
+    const claims = claimData?.claims as AppClaims | undefined;
+    if (claims?.session_id) {
+      await supabase.rpc("touch_session", {
+        p_auth_session: claims.session_id,
+        p_is_login: true,
+        p_user_agent: (await headers()).get("user-agent") ?? undefined,
+      });
+    }
+    return { ok: true, redirectTo: "/onboarding", data: { email: parsed.data.email } };
+  }
+
+  // If confirmation is ever switched back on in Supabase, fall back to "check your email".
+  // (Supabase then answers the same way for existing emails, preventing account enumeration.)
   return { ok: true, data: { email: parsed.data.email } };
 }
 

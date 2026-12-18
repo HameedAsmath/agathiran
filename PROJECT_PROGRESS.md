@@ -142,6 +142,15 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Not yet verified**: production-server run (strict CSP without dev allowances, service worker install, offline page) — needs the `prod` preview approved on the computer; real phone push; Lighthouse scores; screen-reader pass with TalkBack/VoiceOver in Tamil (recommended before launch, with a real user).
 
+## After Phase 7 — small changes
+
+- Admins and staff land on `/admin` after login (volunteers on `/dashboard` / onboarding).
+- "← Back" button on messages, notifications, settings, profile and admin pages (returns to the previous in-app page, otherwise to a sensible parent).
+- Volunteer sign-up no longer needs email confirmation (`enable_confirmations: false`); accounts still wait for coordinator approval. Production: turn off *Confirm email* in Supabase.
+- `.nvmrc` pins Node 20 (Node 18 can't run the test tool).
+- Removed the "Confirm it's you" password re-check from admin actions (staff sessions still end after 12 hours; actions stay permission-checked and audited).
+- Volunteer onboarding is one short page; Kinds of help has an "All of these" checkbox; admin sidebar scrolls; Users & volunteers page redesigned (status tabs, compact filters, removable filter chips, clickable rows).
+
 ## Next steps (after Phase 7)
 
 - Hosted Supabase project + production deployment (follow DEPLOYMENT.md checklist).

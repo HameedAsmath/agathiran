@@ -23,7 +23,13 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "comingSoon": "Coming soon",
-    "or": "or"
+    "or": "or",
+    "selectAll": "Select all",
+    "clearAll": "Clear",
+    "allSelected": "All selected",
+    "nSelected": "{count} selected",
+    "showOptions": "Show all {count}",
+    "hideOptions": "Hide"
   },
   "nav": {
     "home": "Home",
@@ -240,7 +246,11 @@
     "pushFailed": "We couldn't send to this device. Please turn notifications off and on again.",
     "flagInvalid": "Please write a reason (3–200 characters).",
     "flagNoteRequired": "Please write a short note explaining the decision.",
-    "invalidThresholds": "Each number must be between 1 and 3650 days."
+    "invalidThresholds": "Each number must be between 1 and 3650 days.",
+    "roleNeedsActiveAccount": "This account isn't active yet. Approve or restore it first, then assign the role.",
+    "cannotChangeOwnRoles": "You can't change your own roles. Ask another Super Admin.",
+    "roleAlreadyAssigned": "This person already has that role.",
+    "lastSuperAdmin": "This is the last Super Admin. Make someone else a Super Admin first."
   },
   "offline": {
     "title": "You're offline",
@@ -360,7 +370,7 @@
   },
   "onboarding": {
     "title": "Your volunteer profile",
-    "lead": "A few short steps. You can save and finish later at any time.",
+    "lead": "Just one short page. Only your name, phone, area, how you'd like to help, languages and free days are needed.",
     "stepOf": "Step {current} of {total}",
     "progress": "Profile progress",
     "next": "Save and continue",
@@ -443,7 +453,15 @@
       "bioHint": "Optional. For example, your college or work, and why you volunteer.",
       "privacyTitle": "What other volunteers can see",
       "showPhoto": "Show my photo to other volunteers",
-      "showArea": "Show my area to other volunteers"
+      "showArea": "Show my area to other volunteers",
+      "helpDistrictsOptionalHint": "Only if you can also help outside your home district. Search and tick the districts.",
+      "searchDistricts": "Search districts",
+      "searchDistrictsPlaceholder": "Type a district, e.g. Madurai",
+      "noDistrictMatch": "No district matches that.",
+      "removeItem": "Remove {label}",
+      "photoProofTitle": "Photo and address proof",
+      "photoProofLead": "Both are optional. They help coordinators recognise you and trust new volunteers.",
+      "allKinds": "All of these"
     },
     "review": {
       "edit": "Edit",
@@ -543,7 +561,10 @@
         "ta": "பொதுவாக எந்த நாட்களில் ஓய்வாக இருப்பீர்கள்?",
         "taHint": "எ.கா: சனி, ஞாயிறு அல்லது 'எல்லா நாட்களும்'."
       }
-    }
+    },
+    "noMatch": "We heard “{heard}”, but that isn't one of the options. Please try again, or tap an option below.",
+    "chooseOne": "Choose your district",
+    "tapOptions": "Speak, or tap to choose. You can pick more than one."
   },
   "profile": {
     "title": "My profile",
@@ -844,7 +865,37 @@
       "pendingInterests": "Offers waiting for a decision",
       "urgent": "Urgent requests",
       "awaiting": "Waiting for completion check"
-    }
+    },
+    "moreFilters": "More filters",
+    "allRoles": "All roles",
+    "removeFilter": "Remove filter: {label}",
+    "statusTabs": {
+      "all": "All"
+    },
+    "approveAndAssign": "Approve & assign",
+    "approvedAndAssigned": "Account approved and role assigned.",
+    "roleWaitingHint": "This person is still waiting for approval. Assigning a role will approve their account too.",
+    "roleBlockedHint": "This account is paused or archived. Restore it before changing roles.",
+    "todoTitle": "Needs your action",
+    "allCaughtUp": "You're all caught up. Nothing needs your action right now.",
+    "todo": {
+      "approvals": "{count, plural, =1 {1 person is waiting for approval} other {# people are waiting for approval}}",
+      "documents": "{count, plural, =1 {1 document to check} other {# documents to check}}",
+      "urgent": "{count, plural, =1 {1 urgent request} other {# urgent requests}}",
+      "needVolunteers": "{count, plural, =1 {1 request still needs volunteers} other {# requests still need volunteers}}",
+      "offers": "{count, plural, =1 {1 offer to help is waiting for your decision} other {# offers to help are waiting for your decision}}",
+      "completion": "{count, plural, =1 {1 request is waiting for a completion check} other {# requests are waiting for a completion check}}",
+      "flags": "{count, plural, =1 {1 open flag to review} other {# open flags to review}}"
+    },
+    "glanceTitle": "At a glance",
+    "glance": {
+      "activeVolunteers": "Active volunteers",
+      "upcoming": "Upcoming requests",
+      "joined": "Joined in the last 14 days",
+      "helped": "Times helped (last 90 days)"
+    },
+    "overviewLimited": "Use the menu to open the parts of the admin area you can access.",
+    "fullAccess": "Full access"
   },
   "requestStatus": {
     "draft": "Draft",
@@ -900,19 +951,19 @@
     "datesLead": "Set the usual times once. Then add every day of help — each day can have its own subject, language, time or number of volunteers.",
     "startTime": "Usual start time",
     "endTime": "Usual end time",
-    "arrivalTime": "Volunteers should arrive by",
-    "gateCloseTime": "Entry / gate closes at",
+    "arrivalTime": "Arrive by",
+    "gateCloseTime": "Gate closes",
     "noDates": "No dates yet. Add the first day of help.",
     "dayN": "Day {n}",
     "removeDay": "Remove day {n}",
     "date": "Date",
     "subjectOrTask": "Subject / task",
-    "startOverride": "Start time (this day)",
-    "endOverride": "End time (this day)",
+    "startOverride": "Start",
+    "endOverride": "End",
     "blankUsesDefault": "Leave blank to use the usual value.",
     "writingLanguage": "Writing / reading language",
     "sameAsRequest": "Same as above",
-    "volunteersThisDay": "Volunteers needed this day",
+    "volunteersThisDay": "Volunteers needed",
     "dayNote": "Note for this day",
     "addDate": "Add a day",
     "copyLastDay": "Copy last day",
@@ -982,7 +1033,9 @@
     "saving": "Saving your request…",
     "saveDraft": "Save draft",
     "saveChanges": "Save changes",
-    "saved": "Request saved."
+    "saved": "Request saved.",
+    "dayBlankHint": "Leave a time or number blank to use the usual one above.",
+    "dayLanguage": "Language"
   },
   "requestAdmin": {
     "lead": "Create, review and publish assistance requests.",
@@ -1513,7 +1566,8 @@
       "low": "Low engagement",
       "inactive": "Inactive",
       "archived": "Archived",
-      "joined": "Joined in this period"
+      "joined": "Joined in this period",
+      "volunteersTitle": "Volunteers"
     },
     "requests": {
       "title": "Requests",
@@ -1565,7 +1619,14 @@
     "byDistrict": "By district (top 8)",
     "requestsWord": "requests",
     "completedWord": "completed",
-    "noData": "No requests in this period."
+    "noData": "No requests in this period.",
+    "headline": {
+      "requests": "Requests in this period",
+      "volunteersHelped": "Volunteers who helped",
+      "timesHelped": "Times help was given",
+      "peopleHelped": "People helped"
+    },
+    "nothingYet": "Nothing to show for this period yet."
   },
   "engagement": {
     "title": "Volunteer engagement",

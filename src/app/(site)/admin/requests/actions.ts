@@ -68,7 +68,7 @@ export async function duplicateRequestAction(id: string): Promise<ActionResult<{
 
 export async function deleteDraftAction(id: string): Promise<ActionResult> {
   return guarded(async () => {
-    await requirePermission("requests.delete", { sensitive: true });
+    await requirePermission("requests.delete");
     const supabase = await createClient();
     const { error, count } = await supabase.from("requests").delete({ count: "exact" }).eq("id", uuid.parse(id)).eq("status", "draft");
     if (error || !count) return { ok: false, error: error ? pgErrorKey(error) : "notFound" };

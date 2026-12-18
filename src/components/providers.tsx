@@ -5,6 +5,7 @@ import { ThemeProvider, useTheme } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
+import { NavHistoryTracker } from "@/components/layout/back-button";
 
 export function Providers({
   children,
@@ -33,6 +34,7 @@ export function Providers({
       <QueryClientProvider client={queryClient}>
         {/* Honour the OS "reduce motion" setting for every Framer Motion animation. */}
         <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        <NavHistoryTracker />
         <ThemedToaster />
       </QueryClientProvider>
     </ThemeProvider>

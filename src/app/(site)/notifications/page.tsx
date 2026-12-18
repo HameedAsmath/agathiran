@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { renderNotification } from "@/lib/notify/render";
 import { timeAgo } from "@/lib/format";
 import { NotificationList, type NotificationView } from "@/components/notifications/notification-list";
+import { BackButton } from "@/components/layout/back-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("notifCentre");
@@ -33,6 +34,7 @@ export default async function NotificationsPage() {
 
   return (
     <div className="container-page max-w-3xl space-y-5 py-8 sm:py-12">
+      <BackButton fallback={user.isStaff ? "/admin" : "/dashboard"} />
       <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
       <NotificationList items={items} />
     </div>

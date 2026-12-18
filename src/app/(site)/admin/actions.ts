@@ -10,8 +10,8 @@ import { triggerDispatch } from "@/lib/notify/trigger";
 
 const uuid = z.guid();
 
-async function requireSuperAdmin(sensitive = true) {
-  const user = await requirePermission("roles.manage", { sensitive });
+async function requireSuperAdmin() {
+  const user = await requirePermission("roles.manage");
   if (!user.isSuperAdmin) throw new AuthorizationError("forbidden");
   return user;
 }
@@ -40,7 +40,7 @@ const statusSchema = z.object({
 export async function setAccountStatusAction(input: unknown): Promise<ActionResult> {
   return guarded(async () => {
     const p = statusSchema.parse(input);
-    await requirePermission(p.status === "archived" ? "users.archive" : "users.manage", { sensitive: true });
+    await requirePermission(p.status === "archived" ? "users.archive" : "users.manage");
     const supabase = await createClient();
     const { error } = await supabase.rpc("set_account_status", {
       p_user: p.userId,
@@ -58,20 +58,48 @@ const roleSchema = z.object({
   roleKey: z.string().regex(/^[a-z][a-z0-9_]{1,40}$/),
   districtId: z.number().int().positive().nullable().optional(),
   remove: z.boolean().optional(),
+  /** The person is still waiting for approval: approve them first, then assign. */
+  approveFirst: z.boolean().optional(),
 });
 
-export async function changeRoleAction(input: unknown): Promise<ActionResult> {
+/** Plain-language reasons instead of "something went wrong". */
+function roleErrorKey(error: { code?: string; message?: string }): string {
+  const m = error.message ?? "";
+  if (m.includes("Approve the account")) return "roleNeedsActiveAccount";
+  if (m.includes("your own roles")) return "cannotChangeOwnRoles";
+  if (m.includes("At least one Super Admin")) return "lastSuperAdmin";
+  if (error.code === "23505") return "roleAlreadyAssigned";
+  return pgErrorKey(error);
+}
+
+export async function changeRoleAction(input: unknown): Promise<ActionResult<{ approved?: boolean }>> {
   return guarded(async () => {
-    const p = roleSchema.parse(input);
-    // Staff-role changes are sensitive; the database enforces super-admin-only too.
-    const user = await requirePermission("users.approve", { sensitive: p.roleKey !== "volunteer" });
+    const parsed = roleSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: "generic" };
+    const p = parsed.data;
+    // Staff-role changes: the database also enforces super-admin-only.
+    const user = await requirePermission("users.approve");
     if (p.roleKey !== "volunteer" && !user.isSuperAdmin) return { ok: false, error: "notAllowed" };
     const supabase = await createClient();
+
+    let approved = false;
+    if (p.approveFirst && !p.remove) {
+      const { data: target } = await supabase.from("profiles").select("account_status").eq("id", p.userId).maybeSingle();
+      if (target?.account_status === "pending") {
+        const { error } = await supabase.rpc("approve_volunteer", { p_user: p.userId });
+        if (error) return { ok: false, error: roleErrorKey(error) };
+        approved = true;
+        triggerDispatch(); // "welcome, you're approved" notification
+      }
+    }
+
     const args = { p_user: p.userId, p_role_key: p.roleKey, p_district: p.districtId ?? undefined };
     const { error } = p.remove ? await supabase.rpc("remove_role", args) : await supabase.rpc("assign_role", args);
-    if (error) return { ok: false, error: pgErrorKey(error) };
+    // Approving already gives the volunteer role, so "already has it" is fine there.
+    if (error && !(approved && p.roleKey === "volunteer" && error.code === "23505")) return { ok: false, error: roleErrorKey(error) };
     revalidatePath(`/admin/users/${p.userId}`);
-    return { ok: true };
+    if (approved) revalidatePath("/admin", "layout");
+    return { ok: true, data: { approved } };
   });
 }
 
@@ -232,7 +260,7 @@ export async function toggleLocationAction(id: number, active: boolean): Promise
 /** Short-lived (60 s) signed link to a private document. Every open is logged. */
 export async function openDocumentAction(documentId: string): Promise<ActionResult<{ url: string }>> {
   return guarded(async () => {
-    const user = await requirePermission("documents.verify", { sensitive: true });
+    const user = await requirePermission("documents.verify");
     const id = uuid.parse(documentId);
     const supabase = await createClient();
     const { data: doc } = await supabase
@@ -257,7 +285,7 @@ const reviewSchema = z.object({
 
 export async function reviewDocumentAction(input: unknown): Promise<ActionResult> {
   return guarded(async () => {
-    await requirePermission("documents.verify", { sensitive: true });
+    await requirePermission("documents.verify");
     const p = reviewSchema.parse(input);
     const supabase = await createClient();
     const { error } = await supabase.rpc("review_document", {

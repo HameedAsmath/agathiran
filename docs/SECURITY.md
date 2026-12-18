@@ -10,7 +10,8 @@
 | Identity documents leaking | Private `documents` bucket, path-scoped policies, short-lived signed URLs (Phase 2), access logged in `document_access_logs`, retention via `retain_until` + `documents.retention_days` |
 | Service-role key exposure | Only in `src/lib/supabase/admin.ts` / `env.server.ts`, both `import "server-only"` (build fails if imported client-side) |
 | Open redirects | `safeNextPath()` (unit-tested) for every `next` parameter |
-| Account enumeration | Signup and forgot-password show the same response whether or not the email exists |
+| Account enumeration | Forgot-password shows the same response whether or not the email exists. Sign-up says "this email already has an account" — an accepted trade-off since email confirmation is off (Dec 2026) |
+| Fake or mistyped sign-up emails | No email confirmation for volunteers, so a typo isn't caught at sign-up; every new account stays **pending** until a coordinator approves it, and sign-ups are limited by Supabase Auth rate limits. A mistyped email can't receive password resets — a Super Admin can correct it in the Supabase dashboard (Authentication → Users) |
 | Email-link Host-header injection | Links are built from `NEXT_PUBLIC_SITE_URL`, never the request Host |
 | XSS | React escaping; no `dangerouslySetInnerHTML`; CSP; notification `link_path` constrained to internal paths by a CHECK constraint; service worker only opens same-origin paths |
 | CSRF | Server Actions are POST-only with Origin checks built into Next.js; auth cookies are `SameSite=Lax` |
@@ -40,7 +41,7 @@ Postgres-backed, enforced by **triggers** (`20261219000100_phase7_hardening.sql`
 | Phone-notification subscriptions | 10 per hour |
 | Request shares | 60 per hour |
 | Activity events | 400 per hour |
-| CSV exports | 20 per hour (plus password re-check, audited) |
+| CSV exports | 20 per hour (audited) |
 | AI reading (Gemini) | daily per-user and total quotas (`ai.daily_limit_*`) |
 | Sign-in, sign-up, password emails | Supabase Auth limits — tune in Dashboard → Auth → Rate Limits |
 
@@ -49,7 +50,7 @@ In-memory limiters are deliberately not used: serverless instances don't share m
 ## Security review (Phase 7)
 
 - `pnpm audit --prod`: no known vulnerabilities (December 2026).
-- Every `"use server"` action checks the session/permission on the server (`requireUser` / `requirePermission` / `guarded`) and validates input with Zod; sensitive actions (role changes, archive, announcements, exports, thresholds) require a sign-in within 15 minutes.
+- Every `"use server"` action checks the session/permission on the server (`requireUser` / `requirePermission` / `guarded`) and validates input with Zod. The "confirm your password" step for sensitive admin actions was **removed (Dec 2026)** at the trust's request; staff sessions still expire after 12 hours, and role changes, archives, flags and exports are written to `audit_logs`.
 - Server-only secrets (`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `VAPID_PRIVATE_KEY`, `BREVO_API_KEY`, `RESEND_API_KEY`, `CRON_SECRET`, `EMAIL_WEBHOOK_SECRET`, `R2_*`) are read only in `import "server-only"` modules and never use the `NEXT_PUBLIC_` prefix.
 - Job and webhook endpoints use constant-time secret comparison (`timingSafeEqual`).
 - CSV exports neutralise spreadsheet formulas (`=`, `+`, `-`, `@`) and include emails only with `volunteers.view_contact`.

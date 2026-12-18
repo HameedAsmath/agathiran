@@ -52,9 +52,9 @@ All further admins are created in-app by that Super Admin: **Admin → Users →
 ## Sessions for staff
 
 - Staff must sign in again after **12 hours** (`STAFF_SESSION_MAX_HOURS`), enforced in `proxy.ts` for `/admin`.
-- Sensitive permissions (`is_sensitive = true`, e.g. `roles.manage`, `documents.verify`, `messages.bulk`) require a sign-in within **15 minutes** — `requirePermission(perm, { sensitive: true })` throws `reauth_required`, and the UI asks for the password again.
+- Sensitive permissions (`is_sensitive = true`, e.g. `roles.manage`, `documents.verify`, `messages.bulk`) are marked with a warning icon in the roles matrix. (Until Dec 2026 they also required a password re-check within 15 minutes; that step was removed at the trust's request.)
 - Volunteers stay signed in (refresh-token rotation).
-- In the UI, `useAdminAction()` catches `reauthRequired`, shows a password dialog, re-signs-in (`reauthenticateAction`) and retries the action once.
+- In the UI, `useAdminAction()` runs admin actions with consistent success/error messages.
 
 Sensitive actions currently gated: role/permission changes, staff-role assignment, pausing/archiving accounts, opening/reviewing identity documents.
 - Session revocation: `supabase.auth.admin.signOut(userId)` (service role) or disabling the account, which immediately removes all permissions because every check requires `account_status = 'active'`.
@@ -62,6 +62,9 @@ Sensitive actions currently gated: role/permission changes, staff-role assignmen
 ## Phase 6 notes
 
 - `analytics.view` — analytics and the engagement report. A role scoped to a district sees only that district's volunteers and requests (`analytics_scope()`); choosing another district is refused.
-- `reports.export` — CSV download (sensitive: password re-check within 15 minutes; every export is written to `audit_logs`). Spreadsheet formulas are neutralised and email addresses are included only with `volunteers.view_contact`.
+- `reports.export` — CSV download (every export is written to `audit_logs`). Spreadsheet formulas are neutralised and email addresses are included only with `volunteers.view_contact`.
 - `flags.view` / `flags.manage` — now also on the Admin role (brief: "Admins and Super Admins can flag"). Flags never change status or eligibility and are invisible to the flagged person.
-- `settings.manage` — engagement thresholds (`/admin/settings`, sensitive) and "Recalculate now".
+- `settings.manage` — engagement thresholds (`/admin/settings`) and "Recalculate now".
+
+
+> **Dec 2026:** admin actions no longer ask for the password again ("Confirm it's you"). Permissions are still checked on every request and by the database; staff sessions end after 12 hours.

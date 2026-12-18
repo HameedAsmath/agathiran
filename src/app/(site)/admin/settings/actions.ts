@@ -15,10 +15,10 @@ const schema = z.object({
   no_interest_days: days,
 });
 
-/** Save engagement thresholds and reclassify everyone straight away. Sensitive (password re-check). */
+/** Save engagement thresholds and reclassify everyone straight away. */
 export async function saveEngagementSettingsAction(input: unknown): Promise<ActionResult<{ changed: number }>> {
   return guarded(async () => {
-    const me = await requirePermission("settings.manage", { sensitive: true });
+    const me = await requirePermission("settings.manage");
     const p = schema.safeParse(input);
     if (!p.success) return { ok: false, error: "invalidThresholds", fieldErrors: fieldErrorsFrom(p.error.issues) };
     const supabase = await createClient();

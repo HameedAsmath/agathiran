@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { pickActiveHref } from "@/lib/nav/active";
 import { useTranslations } from "next-intl";
 import { BarChart3, ClipboardList, Flag, Gauge, Inbox, Settings2, Megaphone, FileCheck2, KeyRound, LayoutDashboard, LayoutGrid, MapPin, Menu, Tags, Users, UserCog } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,18 @@ const ICONS = { analytics: BarChart3, engagement: Gauge, flags: Flag, settings: 
 function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: () => void }) {
   const t = useTranslations("admin.nav");
   const pathname = usePathname();
+  const search = useSearchParams();
+  // Exactly one link is current: the most specific match of path + its "?" settings.
+  const activeHref = pickActiveHref(
+    items.map((i) => ({ href: i.href, exact: i.href === "/admin" })),
+    pathname,
+    search,
+  );
   return (
     <ul className="space-y-1">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
-        const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href.split("?")[0]) && !item.href.includes("?");
+        const active = item.href === activeHref;
         return (
           <li key={item.key}>
             <Link

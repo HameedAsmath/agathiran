@@ -11,6 +11,10 @@ const DIGIT_WORDS: Record<string, string> = {
   பூஜ்ஜியம்: "0", பூஜ்யம்: "0", சைபர்: "0", ஒன்று: "1", ஒண்ணு: "1", இரண்டு: "2", ரெண்டு: "2",
   மூன்று: "3", மூணு: "3", நான்கு: "4", நாலு: "4", ஐந்து: "5", அஞ்சு: "5", ஆறு: "6", ஏழு: "7",
   எட்டு: "8", ஒன்பது: "9",
+  // Everyday spoken Tamil forms
+  சுழியம்: "0", ஜீரோ: "0", ஒன்னு: "1", மூனு: "3", ஒம்பது: "9", ஒன்பதும்: "9",
+  // English words as the Tamil recogniser sometimes spells them
+  ஒன்: "1", டூ: "2", த்ரீ: "3", ஃபோர்: "4", ஃபைவ்: "5", சிக்ஸ்: "6", செவன்: "7", எய்ட்: "8", நைன்: "9",
 };
 
 const MULTIPLIERS: Record<string, number> = { double: 2, triple: 3, டபுள்: 2, ட்ரிபிள்: 3 };
@@ -36,10 +40,20 @@ export function parsePhone(spoken: string): string {
 
 const norm = (s: string) => s.toLowerCase().normalize("NFC");
 
+/**
+ * Does the answer contain this keyword? English keywords must start a word
+ * ("reading" ✓, "already" ✗ for "read"; "all" ✗ inside "small"). Tamil keywords match
+ * anywhere, because Tamil adds endings to words (தேர்வுக்கு, ரயிலில் …).
+ */
+function hasKeyword(s: string, keyword: string): boolean {
+  if (/^[a-z ]+$/.test(keyword)) return new RegExp(`(^|[^a-z])${keyword}`).test(s);
+  return s.includes(keyword);
+}
+
 /** Find items whose English or Tamil name appears in the answer. */
 export function matchNamed<T extends { name_en: string; name_ta: string }>(spoken: string, items: T[]): T[] {
   const s = norm(spoken);
-  return items.filter((i) => s.includes(norm(i.name_en)) || s.includes(norm(i.name_ta)));
+  return items.filter((i) => hasKeyword(s, norm(i.name_en)) || s.includes(norm(i.name_ta)));
 }
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
@@ -55,9 +69,9 @@ const ANY_KEYWORDS = ["any", "anything", "all", "everything", "எதுவு�
 export function parseHelpTypes(spoken: string): { categoryKeys: string[]; anything: boolean } {
   const s = norm(spoken);
   const categoryKeys = Object.entries(CATEGORY_KEYWORDS)
-    .filter(([, words]) => words.some((w) => s.includes(w)))
+    .filter(([, words]) => words.some((w) => hasKeyword(s, w)))
     .map(([k]) => k);
-  const anything = ANY_KEYWORDS.some((w) => s.includes(w));
+  const anything = ANY_KEYWORDS.some((w) => hasKeyword(s, w));
   return { categoryKeys, anything };
 }
 
@@ -75,7 +89,7 @@ const LANGUAGE_KEYWORDS: Record<string, string[]> = {
 export function parseLanguages(spoken: string): string[] {
   const s = norm(spoken);
   return Object.entries(LANGUAGE_KEYWORDS)
-    .filter(([, words]) => words.some((w) => s.includes(w)))
+    .filter(([, words]) => words.some((w) => hasKeyword(s, w)))
     .map(([code]) => code);
 }
 
@@ -91,16 +105,16 @@ const DAY_KEYWORDS: Array<[number, string[]]> = [
 
 export function parseDays(spoken: string): { weekdays: number[]; anyDay: boolean } {
   const s = norm(spoken);
-  if (["all days", "every day", "everyday", "any day", "எல்லா நாட்களும்", "எல்லா நாளும்", "தினமும்", "எந்த நாளும்"].some((w) => s.includes(w))) {
+  if (["all days", "every day", "everyday", "any day", "எல்லா நாட்களும்", "எல்லா நாளும்", "தினமும்", "எந்த நாளும்"].some((w) => hasKeyword(s, w))) {
     return { weekdays: [], anyDay: true };
   }
   const days = new Set<number>();
-  for (const [d, words] of DAY_KEYWORDS) if (words.some((w) => s.includes(w))) days.add(d);
-  if (s.includes("weekend") || s.includes("வார இறுதி")) {
+  for (const [d, words] of DAY_KEYWORDS) if (words.some((w) => hasKeyword(s, w))) days.add(d);
+  if (hasKeyword(s, "weekend") || s.includes("வார இறுதி")) {
     days.add(0);
     days.add(6);
   }
-  if (s.includes("weekday") || s.includes("வார நாட்கள்")) [1, 2, 3, 4, 5].forEach((d) => days.add(d));
+  if (hasKeyword(s, "weekday") || s.includes("வார நாட்கள்")) [1, 2, 3, 4, 5].forEach((d) => days.add(d));
   return { weekdays: [...days].sort(), anyDay: false };
 }
 
@@ -111,4 +125,48 @@ export function cleanName(spoken: string): string {
     .replace(/[.,!?]+$/g, "")
     .trim();
   return s.replace(/\b([a-z])/g, (m) => m.toUpperCase());
+}
+
+/**
+ * Tidy an answer the moment it is heard, so the box shows what will be saved:
+ * names without "my name is…", phone numbers as digits. Other answers are kept as said
+ * (they are matched against districts, kinds of help, etc. when the form is filled).
+ */
+export function normaliseVoiceAnswer(key: string, spoken: string): string {
+  if (key === "name") return cleanName(spoken);
+  if (key === "phone") {
+    const digits = parsePhone(spoken);
+    return digits.length >= 6 ? digits : spoken.trim();
+  }
+  return spoken.trim();
+}
+
+/** Value used for "anything" / "any day" in the voice choice lists. */
+export const ANY = "any";
+
+/**
+ * Multiple-choice questions only accept their listed options. Each picker returns the
+ * matching option values; an empty list means "nothing said matches an option".
+ */
+export function pickHelp(spoken: string, categories: Array<{ key: string; name_en: string; name_ta: string }>): string[] {
+  const h = parseHelpTypes(spoken);
+  const keys = new Set(h.categoryKeys.filter((k) => categories.some((c) => c.key === k)));
+  for (const c of matchNamed(spoken, categories)) keys.add(c.key);
+  return [...(h.anything ? [ANY] : []), ...keys];
+}
+
+export function pickLanguages(spoken: string, languages: Array<{ code: string; name_en: string; name_ta: string }>): string[] {
+  const codes = new Set(parseLanguages(spoken).filter((c) => languages.some((l) => l.code === c)));
+  for (const l of matchNamed(spoken, languages)) codes.add(l.code);
+  return [...codes];
+}
+
+export function pickDays(spoken: string): string[] {
+  const d = parseDays(spoken);
+  return d.anyDay ? [ANY] : d.weekdays.map(String);
+}
+
+export function pickDistrict(spoken: string, districts: Array<{ id: number; name_en: string; name_ta: string }>): string[] {
+  const hit = matchNamed(spoken, districts)[0];
+  return hit ? [String(hit.id)] : [];
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { hasRecentAuth, SENSITIVE_REAUTH_MINUTES, type AppClaims } from "./claims";
+import type { AppClaims } from "./claims";
 import type { PermissionKey } from "./permissions";
 
 /**
@@ -20,6 +20,8 @@ export type CurrentUser = {
   isStaff: boolean;
   isSuperAdmin: boolean;
   roles: string[];
+  /** Role names for display (English / Tamil), e.g. for role tags in the header. */
+  roleNames: Array<{ key: string; name: string; name_ta: string | null }>;
   permissions: Set<PermissionKey>;
   claims: AppClaims;
 };
@@ -45,14 +47,14 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       .eq("id", claims.sub)
       .maybeSingle(),
     supabase.rpc("my_permissions"),
-    supabase.from("user_roles").select("roles(key, is_staff)").eq("user_id", claims.sub),
+    supabase.from("user_roles").select("roles(key, is_staff, name, name_ta)").eq("user_id", claims.sub),
   ]);
 
   if (!profile) return null;
 
   const roles = (roleRows ?? [])
     .map((r) => r.roles)
-    .filter((r): r is { key: string; is_staff: boolean } => Boolean(r));
+    .filter((r): r is { key: string; is_staff: boolean; name: string; name_ta: string | null } => Boolean(r));
 
   return {
     id: profile.id,
@@ -64,6 +66,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     isStaff: profile.account_status === "active" && roles.some((r) => r.is_staff),
     isSuperAdmin: profile.account_status === "active" && roles.some((r) => r.key === "super_admin"),
     roles: roles.map((r) => r.key),
+    roleNames: Array.from(new Map(roles.map((r) => [r.key, { key: r.key, name: r.name, name_ta: r.name_ta }])).values()),
     permissions: new Set((perms ?? []).map((p) => p.permission_key as PermissionKey)),
     claims,
   };
@@ -97,18 +100,13 @@ export function can(user: CurrentUser | null, permission: PermissionKey): boolea
 
 /**
  * For Server Actions / Route Handlers: throws instead of redirecting.
- * Pass `sensitive: true` for actions that need a recent sign-in.
+ * (Admin actions no longer ask for the password again — decision Dec 2026. Staff
+ * sessions still end after 12 hours; every action is permission-checked and audited.)
  */
-export async function requirePermission(
-  permission: PermissionKey,
-  options: { sensitive?: boolean } = {},
-): Promise<CurrentUser> {
+export async function requirePermission(permission: PermissionKey): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) throw new AuthorizationError("unauthenticated");
   if (user.status !== "active") throw new AuthorizationError("inactive");
   if (!can(user, permission)) throw new AuthorizationError("forbidden");
-  if (options.sensitive && !hasRecentAuth(user.claims, SENSITIVE_REAUTH_MINUTES)) {
-    throw new AuthorizationError("reauth_required");
-  }
   return user;
 }

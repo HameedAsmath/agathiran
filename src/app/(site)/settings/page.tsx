@@ -8,6 +8,7 @@ import { DisplaySettingsMenu, LanguageToggle } from "@/components/layout/prefere
 import { COMFORT_COOKIE } from "@/lib/preferences";
 import { PushSetup } from "@/components/pwa/push-setup";
 import { publicEnv } from "@/lib/env";
+import { BackButton } from "@/components/layout/back-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("settings");
@@ -34,6 +35,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="container-page max-w-2xl space-y-8 py-8 sm:py-12">
+      <BackButton fallback={user.isStaff ? "/admin" : "/dashboard"} className="-mb-4" />
       <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
       <section aria-labelledby="display-title" className="space-y-3 rounded-2xl border bg-card p-5 sm:p-6">
         <h2 id="display-title" className="font-sans text-xl font-semibold">

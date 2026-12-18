@@ -1,6 +1,7 @@
 import { requireStaff, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { AdminMobileNav, AdminSidebar, type AdminNavItem } from "@/components/admin/admin-nav";
+import { AdminBack } from "@/components/admin/admin-back";
 
 /** Admin shell. Every admin page ALSO checks its own permission on the server. */
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -31,11 +32,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="container-page grid gap-6 py-6 lg:grid-cols-[15rem_1fr] lg:py-10">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+      {/* Sticky on large screens, with its own scrollbar when the links are taller than the window. */}
+      <aside className="lg:sticky lg:top-24 lg:-m-1 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:pr-2">
         <AdminSidebar items={items} />
         <AdminMobileNav items={items} />
       </aside>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <AdminBack />
+        {children}
+      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { LayoutDashboard, LogOut, MessageCircle, Settings, ShieldCheck, UserRoun
 import { toast } from "sonner";
 import { logoutAction } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
+import { RoleBadges, type RoleInfo } from "@/components/admin/role-badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function UserMenu({ name, isStaff }: { name: string; isStaff: boolean }) {
+export function UserMenu({ name, isStaff, roles = [] }: { name: string; isStaff: boolean; roles?: RoleInfo[] }) {
   const t = useTranslations();
   const router = useRouter();
   const initial = name.trim().charAt(0).toUpperCase() || "?";
@@ -39,7 +40,10 @@ export function UserMenu({ name, isStaff }: { name: string; isStaff: boolean }) 
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel className="truncate">{name}</DropdownMenuLabel>
+        <DropdownMenuLabel className="space-y-1.5">
+          <span className="block truncate">{name}</span>
+          {roles.length ? <RoleBadges roles={roles} size="sm" /> : null}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link href="/dashboard">

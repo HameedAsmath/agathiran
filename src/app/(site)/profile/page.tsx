@@ -6,6 +6,7 @@ import { getReferenceData } from "@/lib/data/reference";
 import { getMyVolunteerData } from "@/lib/data/volunteer";
 import { getAvatarUrl } from "@/lib/data/avatar";
 import { OnboardingWizard } from "@/components/volunteer/onboarding-wizard";
+import { BackButton } from "@/components/layout/back-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("profile");
@@ -26,6 +27,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="container-page max-w-3xl space-y-6 py-8 sm:py-12">
+      <BackButton fallback={user.isStaff ? "/admin" : "/dashboard"} className="-mb-2" />
       <div>
         <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
         <p className="mt-2 text-lg text-muted-foreground">{t("lead")}</p>

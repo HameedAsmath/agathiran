@@ -95,7 +95,7 @@ export async function proxy(request: NextRequest) {
 
   if (claims && AUTH_PAGES.includes(path)) {
     const home = request.nextUrl.clone();
-    home.pathname = "/dashboard";
+    home.pathname = claims.app_staff ? "/admin" : "/dashboard";
     home.search = "";
     return NextResponse.redirect(home);
   }

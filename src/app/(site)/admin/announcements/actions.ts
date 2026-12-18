@@ -40,7 +40,7 @@ const sendSchema = z.object({
 
 export async function sendAnnouncementAction(input: unknown): Promise<ActionResult<{ recipients: number }>> {
   return guarded(async () => {
-    await requirePermission("messages.bulk", { sensitive: true });
+    await requirePermission("messages.bulk");
     const p = sendSchema.parse(input);
     const supabase = await createClient();
     const channels = Array.from(new Set(["in_app" as const, ...p.channels]));

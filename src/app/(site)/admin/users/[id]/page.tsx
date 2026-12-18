@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getReferenceData, label } from "@/lib/data/reference";
 import { getAvatarUrl } from "@/lib/data/avatar";
 import { StatusBadge } from "@/components/admin/badges";
+import { RoleBadges } from "@/components/admin/role-badge";
 import { ApproveButton, StatusActions } from "@/components/admin/user-actions";
 import { DocumentReview, RoleManager, TagEditor } from "@/components/admin/user-editors";
 import { StartConversation } from "@/components/messages/start-conversation";
@@ -50,7 +51,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
     supabase.from("volunteer_categories").select("category_id").eq("user_id", id),
     supabase.from("volunteer_districts").select("district_id").eq("user_id", id),
     supabase.from("volunteer_locations").select("location_id").eq("user_id", id),
-    supabase.from("user_roles").select("scope_district_id, roles(key, name)").eq("user_id", id),
+    supabase.from("user_roles").select("scope_district_id, roles(key, name, name_ta)").eq("user_id", id),
     supabase.from("roles").select("key, name, is_staff").is("deleted_at", null).order("name"),
     supabase.from("tags").select("id, name").is("deleted_at", null).order("name"),
     supabase.from("user_tag_assignments").select("tag_id").eq("user_id", id),
@@ -120,9 +121,18 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
         <div className="min-w-0 flex-1 space-y-1.5">
           <h1 className="text-2xl font-semibold sm:text-3xl">{profile.full_name || profile.email}</h1>
           <div className="flex flex-wrap gap-2">
+            <RoleBadges
+              roles={(userRoles.data ?? []).flatMap((r) =>
+                r.roles ? [{ key: r.roles.key, label: locale === "ta" && r.roles.name_ta ? r.roles.name_ta : r.roles.name }] : [],
+              )}
+            />
             <StatusBadge status={profile.account_status} label={t(`admin.status.${profile.account_status}`)} />
             <Badge variant="muted">{t(`admin.engagement.${profile.engagement_level}`)}</Badge>
-            <Badge variant={v?.verification_status === "verified" ? "default" : "muted"}>{t(`uploads.status.${v?.verification_status ?? "unverified"}`)}</Badge>
+            {(userRoles.data ?? []).some((r) => r.roles?.key === "super_admin") ? (
+              <Badge>{t("admin.fullAccess")}</Badge>
+            ) : (
+              <Badge variant={v?.verification_status === "verified" ? "default" : "muted"}>{t(`uploads.status.${v?.verification_status ?? "unverified"}`)}</Badge>
+            )}
             {!profile.onboarding_done_at ? <Badge variant="accent">{t("admin.profileIncomplete")}</Badge> : null}
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -236,6 +246,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ id:
             {t("admin.rolesTitle")}
           </h2>
           <RoleManager
+            status={profile.account_status}
             userId={id}
             isSelf={isSelf}
             isSuperAdmin={me.isSuperAdmin}

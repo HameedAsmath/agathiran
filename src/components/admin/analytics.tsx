@@ -123,3 +123,59 @@ export function MonthColumns({ title, points }: { title: string; points: Array<{
     </figure>
   );
 }
+
+/**
+ * Compact "label … number" list that skips zeros, so a quiet period doesn't fill the
+ * screen with 0s. Each row can link to the list behind the number.
+ */
+export function FigureList({
+  title,
+  rows,
+  empty,
+  note,
+}: {
+  title: string;
+  rows: Array<{ label: string; value: number | null | undefined; href?: string; attention?: boolean }>;
+  empty: string;
+  note?: string;
+}) {
+  const shown = rows.filter((r) => Number(r.value ?? 0) > 0);
+  return (
+    <section className="rounded-xl border bg-card">
+      <h3 className="border-b px-4 py-3 font-sans text-lg font-semibold">{title}</h3>
+      {shown.length === 0 ? (
+        <p className="px-4 py-4 text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="divide-y">
+          {shown.map((r) => {
+            const inner = (
+              <>
+                <span className="flex-1">{r.label}</span>
+                <span
+                  className={cn(
+                    "min-w-8 rounded-full px-2 text-center text-sm font-bold tabular-nums leading-6",
+                    r.attention ? "bg-accent-soft text-accent-foreground dark:text-accent" : "bg-secondary",
+                  )}
+                >
+                  {Number(r.value)}
+                </span>
+              </>
+            );
+            return (
+              <li key={r.label}>
+                {r.href ? (
+                  <Link href={r.href} className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-secondary/60">
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className="flex min-h-11 items-center gap-3 px-4 py-2">{inner}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {note ? <p className="border-t px-4 py-2 text-xs text-muted-foreground">{note}</p> : null}
+    </section>
+  );
+}

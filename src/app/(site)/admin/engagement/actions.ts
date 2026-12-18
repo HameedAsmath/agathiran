@@ -13,10 +13,10 @@ import { todayIST } from "@/lib/format";
 
 const EXPORT_LIMIT = 5000;
 
-/** CSV of the engagement report with the same filters as on screen. Sensitive: needs a recent sign-in. */
+/** CSV of the engagement report with the same filters as on screen (audited). */
 export async function exportEngagementAction(params: SearchParamsLike): Promise<ActionResult<{ csv: string; filename: string; rows: number }>> {
   return guarded(async () => {
-    await requirePermission("reports.export", { sensitive: true });
+    await requirePermission("reports.export");
     const filters = parseReportFilters(typeof params === "object" && params ? params : {});
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("volunteer_engagement_report", reportRpcArgs(filters, EXPORT_LIMIT, 0));

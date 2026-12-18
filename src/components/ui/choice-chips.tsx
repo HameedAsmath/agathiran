@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { COLLAPSE_ABOVE, OptionGroup, SELECT_ALL_FROM } from "./option-group";
 
 export type ChipOption<V extends string | number> = { value: V; label: string; description?: string; lang?: string };
 
@@ -19,6 +20,9 @@ export function ChoiceChips<V extends string | number>({
   onChange,
   layout = "chips",
   name,
+  selectAll = "auto",
+  collapsible = "auto",
+  defaultOpen,
 }: {
   legend: string;
   hint?: string;
@@ -28,18 +32,29 @@ export function ChoiceChips<V extends string | number>({
   onChange: (next: V[]) => void;
   layout?: "chips" | "cards";
   name: string;
+  /** "Select all / Clear" — automatic for 5+ options; turn off where the list has its own "All". */
+  selectAll?: boolean | "auto";
+  /** Fold long lists into an accordion — automatic above 8 options. */
+  collapsible?: boolean | "auto";
+  defaultOpen?: boolean;
 }) {
-  const id = React.useId();
   const toggle = (v: V) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  const selected = options.filter((o) => value.includes(o.value));
 
   return (
-    <fieldset aria-describedby={[hint ? `${id}-hint` : "", error ? `${id}-err` : ""].join(" ").trim() || undefined}>
-      <legend className="text-base font-semibold">{legend}</legend>
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+    <OptionGroup
+      legend={legend}
+      hint={hint}
+      error={error}
+      total={options.length}
+      selectedCount={selected.length}
+      selectedLabels={selected.map((o) => o.label)}
+      onSelectAll={() => onChange(options.map((o) => o.value))}
+      onClear={() => onChange([])}
+      showSelectAll={selectAll === "auto" ? options.length >= SELECT_ALL_FROM : selectAll}
+      collapsible={collapsible === "auto" ? options.length > COLLAPSE_ABOVE : collapsible}
+      defaultOpen={defaultOpen ?? false}
+    >
       <div className={cn("mt-3", layout === "cards" ? "grid gap-2.5 sm:grid-cols-2" : "flex flex-wrap gap-2")}>
         {options.map((o) => {
           const checked = value.includes(o.value);
@@ -54,13 +69,7 @@ export function ChoiceChips<V extends string | number>({
                 checked ? "border-primary bg-primary-soft" : "border-input bg-card hover:bg-secondary",
               )}
             >
-              <input
-                type="checkbox"
-                name={name}
-                className="sr-only"
-                checked={checked}
-                onChange={() => toggle(o.value)}
-              />
+              <input type="checkbox" name={name} className="sr-only" checked={checked} onChange={() => toggle(o.value)} />
               <span
                 aria-hidden="true"
                 className={cn(
@@ -79,12 +88,7 @@ export function ChoiceChips<V extends string | number>({
           );
         })}
       </div>
-      {error ? (
-        <p id={`${id}-err`} role="alert" className="mt-2 text-sm font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
+    </OptionGroup>
   );
 }
 

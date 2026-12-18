@@ -6,6 +6,7 @@ import { requireUser, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { BackButton } from "@/components/layout/back-button";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("messaging");
@@ -22,6 +23,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="container-page max-w-3xl space-y-5 py-8 sm:py-12">
+      <BackButton fallback={user.isStaff ? "/admin" : "/dashboard"} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
         {!user.isStaff ? (

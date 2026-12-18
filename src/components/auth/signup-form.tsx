@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,6 +20,7 @@ import { FormAlert } from "./auth-card";
 export function SignupForm({ voice }: { voice?: boolean }) {
   const t = useTranslations();
   const [formError, setFormError] = React.useState<string | null>(null);
+  const router = useRouter();
   const [sentTo, setSentTo] = React.useState<string | null>(null);
   const [resending, setResending] = React.useState(false);
   const headingRef = React.useRef<HTMLHeadingElement>(null);
@@ -47,6 +49,12 @@ export function SignupForm({ voice }: { voice?: boolean }) {
           for (const [k, v] of Object.entries(res.fieldErrors)) setError(k as keyof SignupInput, { message: v });
         }
         setFormError(t(`errors.${res.error}`));
+        return;
+      }
+      if (res.redirectTo) {
+        // Signed in straight away (no email confirmation): continue to onboarding.
+        router.replace(res.redirectTo);
+        router.refresh();
         return;
       }
       setSentTo(values.email);

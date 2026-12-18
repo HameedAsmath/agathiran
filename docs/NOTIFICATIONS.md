@@ -36,7 +36,7 @@
 ## Matching volunteers (announcements and "Notify volunteers nearby")
 
 - **Notify volunteers nearby** (request page, published requests): active volunteers whose district, kinds of help ("can help with anything" counts) and languages match. Coordinators see the count and the first names before sending; each person is told about a request once.
-- **Announcements** (`/admin/announcements`, permission `announcements.send`, password re-check): audience by districts, languages, kinds of help, tags, or "offered to help with request X"; recipient preview before sending; channels in-app (always) + optional email + push; friendly template text in both languages.
+- **Announcements** (`/admin/announcements`, permission `announcements.send`): audience by districts, languages, kinds of help, tags, or "offered to help with request X"; recipient preview before sending; channels in-app (always) + optional email + push; friendly template text in both languages.
 
 ## Realtime
 

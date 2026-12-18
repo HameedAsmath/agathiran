@@ -19,7 +19,9 @@ export function RoleManager({
   districts,
   isSuperAdmin,
   isSelf,
+  status,
 }: {
+  status: "pending" | "active" | "disabled" | "archived";
   userId: string;
   current: Array<{ key: string; name: string; district: string | null; districtId: number | null }>;
   allRoles: Role[];
@@ -35,6 +37,8 @@ export function RoleManager({
   const [district, setDistrict] = React.useState("");
 
   if (isSelf) return <p className="text-muted-foreground">{t("cannotEditSelf")}</p>;
+  const waiting = status === "pending";
+  const blocked = status === "disabled" || status === "archived";
 
   return (
     <div className="space-y-3">
@@ -63,6 +67,8 @@ export function RoleManager({
           );
         })}
       </ul>
+      {waiting ? <p className="rounded-lg bg-accent-soft p-3 text-sm">{t("roleWaitingHint")}</p> : null}
+      {blocked ? <p className="rounded-lg bg-secondary p-3 text-sm">{t("roleBlockedHint")}</p> : null}
       <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <div>
           <label htmlFor="assign-role" className="sr-only">
@@ -91,12 +97,12 @@ export function RoleManager({
           </NativeSelect>
         </div>
         <Button
-          disabled={!roleKey}
+          disabled={!roleKey || blocked}
           loading={pending}
           onClick={async () => {
             const res = await run(
-              () => changeRoleAction({ userId, roleKey, districtId: district ? Number(district) : null }),
-              t("roleAssigned"),
+              () => changeRoleAction({ userId, roleKey, districtId: district ? Number(district) : null, approveFirst: waiting }),
+              waiting ? t("approvedAndAssigned") : t("roleAssigned"),
             );
             if (res?.ok) {
               setRoleKey("");
@@ -105,7 +111,7 @@ export function RoleManager({
             }
           }}
         >
-          <Plus aria-hidden="true" /> {t("assign")}
+          <Plus aria-hidden="true" /> {waiting ? t("approveAndAssign") : t("assign")}
         </Button>
       </div>
       <p className="text-sm text-muted-foreground">{t("rolesHint")}</p>

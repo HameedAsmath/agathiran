@@ -19,7 +19,7 @@
 
    Then run `supabase/seed.sql` once in the SQL Editor (reference data only).
 3. **Auth → URL configuration:** Site URL = your production URL; add `https://YOUR_DOMAIN/**` to redirect URLs.
-4. **Auth → Email:** enable *Confirm email*; minimum password length 8.
+4. **Auth → Email:** turn **off** *Confirm email* (volunteers sign up without confirming; every new account still needs a coordinator's approval); minimum password length 8. Keep *Secure email change* on.
 5. **Auth → Email templates:** paste `supabase/templates/confirmation.html`, `recovery.html`, `email_change.html` (they use `token_hash` links so emails work when opened on another device).
 6. **Auth → SMTP:** configure Brevo SMTP (the built-in sender is for testing only).
 7. **Auth → Hooks:** enable *Customize Access Token (JWT) Claims* → `public.custom_access_token_hook`.
@@ -71,7 +71,7 @@ on conflict (key) do update set value = excluded.value;
 - [ ] All variables from `.env.example` set on the host; `NEXT_PUBLIC_SITE_URL` is the real https URL.
 - [ ] `pnpm build` passes on the host; Node 20+.
 - [ ] `pnpm supabase db push` applied every migration; `seed.sql` run once; first Super Admin created.
-- [ ] Auth: confirm email on, SMTP (Brevo) configured, redirect URLs include the production domain, JWT hook enabled.
+- [ ] Auth: confirm email **off**, SMTP (Brevo) configured, redirect URLs include the production domain, JWT hook enabled.
 - [ ] `private.job_config` set (dispatch URL + `CRON_SECRET`); pg_cron jobs listed: `select jobname, schedule from cron.job;` → lifecycle, reminders, dispatch, engagement, rate-limit cleanup.
 - [ ] Brevo webhook pointing to `/api/webhooks/email?token=…`; sending domain verified.
 - [ ] VAPID keys generated for production.
@@ -80,7 +80,7 @@ on conflict (key) do update set value = excluded.value;
 
 ## 7. Post-deploy checks
 
-- Sign up with a real email → confirm link opens on a phone → onboarding.
+- Sign up with a real email → goes straight to onboarding (no confirmation email) → account shows "waiting for approval".
 - Forgot password → link → reset → login.
 - `/admin` refuses a volunteer; works for the Super Admin.
 - Switch language; test larger text; test dark mode.

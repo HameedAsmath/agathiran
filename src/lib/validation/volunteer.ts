@@ -66,10 +66,10 @@ const helpShape = {
   location_ids: z.array(z.number().int().positive()).max(200),
 };
 
+// Extra districts are optional: the home district (asked in "About you") is enough for matching.
 export const helpStep = z
   .object(helpShape)
-  .refine((v) => v.can_help_anything || v.category_ids.length > 0, { message: "pickOne", path: ["category_ids"] })
-  .refine((v) => v.district_ids.length > 0 || v.location_ids.length > 0, { message: "pickOne", path: ["district_ids"] });
+  .refine((v) => v.can_help_anything || v.category_ids.length > 0, { message: "pickOne", path: ["category_ids"] });
 
 const languagesShape = {
   language_codes: z.array(z.string().regex(/^[a-z]{2,3}$/)).min(1, { message: "pickOne" }).max(15),

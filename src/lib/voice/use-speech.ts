@@ -50,6 +50,9 @@ export function useSpeechRecognition(lang: "ta-IN" | "en-IN") {
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       let finalText = "";
+      // Last thing heard that was not (yet) marked final. Short answers — a name, a number —
+      // often end without a "final" result (especially when the person taps stop), so we keep it.
+      let lastPartial = "";
       rec.onresult = (e) => {
         let partial = "";
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -57,6 +60,7 @@ export function useSpeechRecognition(lang: "ta-IN" | "en-IN") {
           if (r.isFinal) finalText += r[0].transcript;
           else partial += r[0].transcript;
         }
+        lastPartial = partial;
         setInterim(finalText + partial);
       };
       rec.onerror = (e) => {
@@ -73,7 +77,8 @@ export function useSpeechRecognition(lang: "ta-IN" | "en-IN") {
       rec.onend = () => {
         setListening(false);
         setInterim("");
-        if (finalText.trim()) onFinal(finalText.trim());
+        const heard = `${finalText} ${lastPartial}`.trim();
+        if (heard) onFinal(heard);
       };
       setError(null);
       setInterim("");

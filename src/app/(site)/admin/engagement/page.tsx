@@ -14,6 +14,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { EngagementTools } from "@/components/admin/engagement-tools";
 import { cn } from "@/lib/utils";
+import { FilterCheckGroup } from "@/components/ui/filter-check-group";
 
 const PAGE_SIZE = 25;
 
@@ -70,12 +71,6 @@ export default async function EngagementPage({ searchParams }: { searchParams: P
   };
   const when = (d: string | null) => (d ? timeAgo(d, locale) : t("engagement.never"));
 
-  const Check = ({ name, value, checked, children }: { name: string; value: string; checked: boolean; children: React.ReactNode }) => (
-    <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md px-2 hover:bg-secondary">
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-5 accent-[var(--primary)]" />
-      <span>{children}</span>
-    </label>
-  );
 
   return (
     <div className="space-y-5">
@@ -142,61 +137,53 @@ export default async function EngagementPage({ searchParams }: { searchParams: P
             <Filter className="size-5" aria-hidden="true" /> {t("admin.filters")}
             {activeFilters ? <Badge>{activeFilters}</Badge> : null}
           </summary>
-          <div className="grid gap-5 border-t p-4 md:grid-cols-2 xl:grid-cols-3">
-            <fieldset>
-              <legend className="mb-1 font-semibold">{t("admin.filter.engagement")}</legend>
-              {LEVELS.map((l) => (
-                <Check key={l} name="level" value={l} checked={f.levels.includes(l)}>
-                  {t(`admin.engagement.${l}`)}
-                </Check>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend className="mb-1 font-semibold">{t("onboarding.fields.languages")}</legend>
-              {reference.languages.map((l) => (
-                <Check key={l.code} name="lang" value={l.code} checked={f.languages.includes(l.code)}>
-                  {label(l, locale)}
-                </Check>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend className="mb-1 font-semibold">{t("onboarding.fields.categories")}</legend>
-              {reference.categories.map((c) => (
-                <Check key={c.id} name="category" value={String(c.id)} checked={f.categories.includes(c.id)}>
-                  {L(c)}
-                </Check>
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend className="mb-1 font-semibold">{t("admin.filter.tags")}</legend>
-              {(tags ?? []).length === 0 ? <p className="text-sm text-muted-foreground">{t("admin.noTags")}</p> : null}
-              {(tags ?? []).map((tag) => (
-                <Check key={tag.id} name="tag" value={tag.id} checked={f.tags.includes(tag.id)}>
-                  {tag.name}
-                </Check>
-              ))}
-              {(tags ?? []).length > 1 ? (
-                <div className="mt-2">
-                  <label htmlFor="tagMode" className="text-sm font-medium">
-                    {t("admin.filter.tagMode")}
-                  </label>
-                  <NativeSelect id="tagMode" name="tagMode" defaultValue={f.tagMode}>
-                    <option value="all">{t("admin.filter.tagAll")}</option>
-                    <option value="any">{t("admin.filter.tagAny")}</option>
-                  </NativeSelect>
-                </div>
-              ) : null}
-            </fieldset>
-            <fieldset className="md:col-span-2">
-              <legend className="mb-1 font-semibold">{t("onboarding.fields.district")}</legend>
-              <div className="grid max-h-60 grid-cols-1 overflow-y-auto sm:grid-cols-2">
-                {reference.districts.map((d) => (
-                  <Check key={d.id} name="district" value={String(d.id)} checked={f.districts.includes(d.id)}>
-                    {L(d)}
-                  </Check>
-                ))}
+          <div className="grid gap-4 border-t p-4 lg:grid-cols-2">
+            <FilterCheckGroup
+              name="level"
+              legend={t("admin.filter.engagement")}
+              defaultValues={f.levels}
+              options={LEVELS.map((l) => ({ value: l, label: t(`admin.engagement.${l}`) }))}
+            />
+            <FilterCheckGroup
+              name="lang"
+              legend={t("onboarding.fields.languages")}
+              defaultValues={f.languages}
+              options={reference.languages.map((l) => ({ value: l.code, label: label(l, locale) }))}
+            />
+            <FilterCheckGroup
+              name="category"
+              legend={t("onboarding.fields.categories")}
+              defaultValues={f.categories.map(String)}
+              options={reference.categories.map((c) => ({ value: String(c.id), label: L(c) }))}
+            />
+            <FilterCheckGroup
+              name="district"
+              legend={t("onboarding.fields.district")}
+              layout="list"
+              defaultValues={f.districts.map(String)}
+              options={reference.districts.map((d) => ({ value: String(d.id), label: L(d) }))}
+            />
+            {(tags ?? []).length ? (
+              <div className="space-y-2">
+                <FilterCheckGroup
+                  name="tag"
+                  legend={t("admin.filter.tags")}
+                  defaultValues={f.tags}
+                  options={(tags ?? []).map((tag) => ({ value: tag.id, label: tag.name }))}
+                />
+                {(tags ?? []).length > 1 ? (
+                  <div className="sm:w-64">
+                    <label htmlFor="tagMode" className="sr-only">
+                      {t("admin.filter.tagMode")}
+                    </label>
+                    <NativeSelect id="tagMode" name="tagMode" defaultValue={f.tagMode}>
+                      <option value="all">{t("admin.filter.tagAll")}</option>
+                      <option value="any">{t("admin.filter.tagAny")}</option>
+                    </NativeSelect>
+                  </div>
+                ) : null}
               </div>
-            </fieldset>
+            ) : null}
           </div>
           <div className="flex flex-wrap gap-2 border-t p-4">
             <Button type="submit">{t("analytics.filter.apply")}</Button>
