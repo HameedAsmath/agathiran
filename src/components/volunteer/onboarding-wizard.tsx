@@ -13,12 +13,22 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { ChoiceChips, ToggleRow } from "@/components/ui/choice-chips";
 import { SearchMultiSelect } from "@/components/ui/search-multi-select";
 import { FormAlert } from "@/components/auth/auth-card";
-import { saveOnboardingDraftAction, saveVolunteerProfileAction } from "@/app/(site)/onboarding/actions";
-import { aboutStep, helpStep, languagesStep, type VolunteerProfileInput } from "@/lib/validation/volunteer";
+import {
+  saveOnboardingDraftAction,
+  saveVolunteerProfileAction,
+} from "@/app/(site)/onboarding/actions";
+import {
+  aboutStep,
+  helpStep,
+  languagesStep,
+  type VolunteerProfileInput,
+} from "@/lib/validation/volunteer";
 import type { ReferenceData } from "@/lib/data/reference";
 import { UploadsPanel, type UploadsPanelProps } from "./uploads-panel";
 
 type Props = {
+  /** Where the finish button leads (e.g. back to the request they scanned). */
+  returnTo?: string;
   mode: "onboarding" | "edit";
   initial: VolunteerProfileInput;
   /** Kept for older callers; the form is a single page now. */
@@ -36,7 +46,14 @@ const ALL = 0;
 const VISIBLE_SCHEMAS = [aboutStep, helpStep, languagesStep] as const;
 
 /** Volunteer profile on ONE short page — used for onboarding and for editing later. */
-export function OnboardingWizard({ mode, initial, reference, locale, uploads }: Props) {
+export function OnboardingWizard({
+  mode,
+  initial,
+  reference,
+  locale,
+  uploads,
+  returnTo,
+}: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [saving, setSaving] = React.useState(false);
@@ -48,14 +65,29 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
   // "Help with anything" is shown as every kind of help ticked.
   const allCategoryIds = reference.categories.map((c) => c.id);
   const form = useForm<VolunteerProfileInput>({
-    defaultValues: initial.can_help_anything ? { ...initial, category_ids: allCategoryIds } : initial,
+    defaultValues: initial.can_help_anything
+      ? { ...initial, category_ids: allCategoryIds }
+      : initial,
     mode: "onSubmit",
   });
-  const { register, setValue, getValues, setError, clearErrors, control, formState } = form;
+  const {
+    register,
+    setValue,
+    getValues,
+    setError,
+    clearErrors,
+    control,
+    formState,
+  } = form;
   const values = useWatch({ control }) as VolunteerProfileInput;
-  const errors = formState.errors as Record<string, { message?: string } | undefined>;
-  const err = (k: string) => (errors[k]?.message ? t(`validation.${errors[k]?.message}`) : undefined);
-  const L = (o: { name_en: string; name_ta: string }) => (locale === "ta" ? o.name_ta : o.name_en);
+  const errors = formState.errors as Record<
+    string,
+    { message?: string } | undefined
+  >;
+  const err = (k: string) =>
+    errors[k]?.message ? t(`validation.${errors[k]?.message}`) : undefined;
+  const L = (o: { name_en: string; name_ta: string }) =>
+    locale === "ta" ? o.name_ta : o.name_en;
 
   React.useEffect(() => {
     if (done) doneRef.current?.focus();
@@ -63,7 +95,9 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
 
   function showError(message: string) {
     setFormError(message);
-    requestAnimationFrame(() => alertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+    requestAnimationFrame(() =>
+      alertRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
   }
 
   function validate(): boolean {
@@ -73,7 +107,10 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
       const r = schema.safeParse(getValues());
       if (r.success) continue;
       ok = false;
-      for (const issue of r.error.issues) setError(issue.path.join(".") as keyof VolunteerProfileInput, { message: issue.message });
+      for (const issue of r.error.issues)
+        setError(issue.path.join(".") as keyof VolunteerProfileInput, {
+          message: issue.message,
+        });
     }
     return ok;
   }
@@ -86,7 +123,9 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
     setSaving(false);
     if (!res) return showError(t("errors.network"));
     if (!res.ok) {
-      if (res.fieldErrors) for (const [k, v] of Object.entries(res.fieldErrors)) setError(k as keyof VolunteerProfileInput, { message: v });
+      if (res.fieldErrors)
+        for (const [k, v] of Object.entries(res.fieldErrors))
+          setError(k as keyof VolunteerProfileInput, { message: v });
       return showError(t(`errors.${res.error}`));
     }
     if (mode === "onboarding") setDone(true);
@@ -97,22 +136,42 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
   }
 
   async function saveAndExit() {
-    const res = await saveOnboardingDraftAction(1, getValues()).catch(() => null);
-    toast.message(res?.ok ? t("onboarding.saved") : t("onboarding.savedPartial"));
+    const res = await saveOnboardingDraftAction(1, getValues()).catch(
+      () => null,
+    );
+    toast.message(
+      res?.ok ? t("onboarding.saved") : t("onboarding.savedPartial"),
+    );
     router.push("/dashboard");
   }
 
   if (done) {
     return (
-      <div className="space-y-5 rounded-2xl border bg-card p-6 text-center sm:p-10" role="status">
-        <PartyPopper className="mx-auto size-14 text-accent" aria-hidden="true" />
-        <h2 ref={doneRef} tabIndex={-1} className="text-3xl font-semibold outline-none">
+      <div
+        className="space-y-5 rounded-2xl border bg-card p-6 text-center sm:p-10"
+        role="status"
+      >
+        <PartyPopper
+          className="mx-auto size-14 text-accent"
+          aria-hidden="true"
+        />
+        <h2
+          ref={doneRef}
+          tabIndex={-1}
+          className="text-3xl font-semibold outline-none"
+        >
           {t("onboarding.doneTitle")}
         </h2>
         <p className="mx-auto max-w-lg text-lg">{t("onboarding.doneBody")}</p>
-        <Button size="lg" onClick={() => router.push("/dashboard")}>
-          {t("dashboard.goToDashboard")}
-        </Button>
+        {returnTo ? (
+          <Button size="lg" onClick={() => router.push(returnTo)}>
+            {t("onboarding.backToRequest")}
+          </Button>
+        ) : (
+          <Button size="lg" onClick={() => router.push("/dashboard")}>
+            {t("dashboard.goToDashboard")}
+          </Button>
+        )}
       </div>
     );
   }
@@ -139,11 +198,33 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
         <h2 id="sec-about" className="font-sans text-xl font-semibold">
           {t("onboarding.steps.about.title")}
         </h2>
-        <FormField id="full_name" label={t("auth.fullName")} error={err("full_name")} required>
-          {(a) => <Input {...a} autoComplete="name" {...register("full_name")} />}
+        <FormField
+          id="full_name"
+          label={t("auth.fullName")}
+          error={err("full_name")}
+          required
+        >
+          {(a) => (
+            <Input {...a} autoComplete="name" {...register("full_name")} />
+          )}
         </FormField>
-        <FormField id="phone" label={t("onboarding.fields.phone")} hint={t("onboarding.fields.phoneHint")} error={err("phone")} required>
-          {(a) => <Input {...a} type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" {...register("phone")} />}
+        <FormField
+          id="phone"
+          label={t("onboarding.fields.phone")}
+          hint={t("onboarding.fields.phoneHint")}
+          error={err("phone")}
+          required
+        >
+          {(a) => (
+            <Input
+              {...a}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              placeholder="98765 43210"
+              {...register("phone")}
+            />
+          )}
         </FormField>
         <ToggleRow
           label={t("onboarding.fields.whatsappSame")}
@@ -151,18 +232,51 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
           onChange={(v) => setValue("whatsapp_same_as_phone", v)}
         />
         {!values.whatsapp_same_as_phone ? (
-          <FormField id="whatsapp" label={t("onboarding.fields.whatsapp")} error={err("whatsapp")}>
-            {(a) => <Input {...a} type="tel" inputMode="tel" {...register("whatsapp")} />}
+          <FormField
+            id="whatsapp"
+            label={t("onboarding.fields.whatsapp")}
+            error={err("whatsapp")}
+          >
+            {(a) => (
+              <Input
+                {...a}
+                type="tel"
+                inputMode="tel"
+                {...register("whatsapp")}
+              />
+            )}
           </FormField>
         ) : null}
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField id="area" label={t("onboarding.fields.area")} hint={t("onboarding.fields.areaHint")} error={err("area")} required>
-            {(a) => <Input {...a} autoComplete="address-level3" {...register("area")} />}
-          </FormField>
-          <FormField id="district_id" label={t("onboarding.fields.district")} error={err("district_id")} required>
+          <FormField
+            id="area"
+            label={t("onboarding.fields.area")}
+            hint={t("onboarding.fields.areaHint")}
+            error={err("area")}
+            required
+          >
             {(a) => (
-              <NativeSelect {...a} {...register("district_id", { valueAsNumber: true })}>
-                <option value={0}>{t("onboarding.fields.selectDistrict")}</option>
+              <Input
+                {...a}
+                autoComplete="address-level3"
+                {...register("area")}
+              />
+            )}
+          </FormField>
+          <FormField
+            id="district_id"
+            label={t("onboarding.fields.district")}
+            error={err("district_id")}
+            required
+          >
+            {(a) => (
+              <NativeSelect
+                {...a}
+                {...register("district_id", { valueAsNumber: true })}
+              >
+                <option value={0}>
+                  {t("onboarding.fields.selectDistrict")}
+                </option>
                 {reference.districts.map((d) => (
                   <option key={d.id} value={d.id}>
                     {L(d)}
@@ -172,14 +286,25 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
             )}
           </FormField>
         </div>
-        <FormField id="gender" label={t("onboarding.fields.gender")} hint={t("onboarding.fields.genderHint")} optionalLabel={t("common.optional")}>
+        <FormField
+          id="gender"
+          label={t("onboarding.fields.gender")}
+          hint={t("onboarding.fields.genderHint")}
+          optionalLabel={t("common.optional")}
+        >
           {(a) => (
             <NativeSelect {...a} {...register("gender")}>
               <option value="">—</option>
-              <option value="female">{t("onboarding.fields.genderFemale")}</option>
+              <option value="female">
+                {t("onboarding.fields.genderFemale")}
+              </option>
               <option value="male">{t("onboarding.fields.genderMale")}</option>
-              <option value="other">{t("onboarding.fields.genderOther")}</option>
-              <option value="prefer_not">{t("onboarding.fields.genderPreferNot")}</option>
+              <option value="other">
+                {t("onboarding.fields.genderOther")}
+              </option>
+              <option value="prefer_not">
+                {t("onboarding.fields.genderPreferNot")}
+              </option>
             </NativeSelect>
           )}
         </FormField>
@@ -197,13 +322,25 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
           legend={t("onboarding.fields.categories")}
           hint={t("onboarding.fields.categoriesHint")}
           error={err("category_ids")}
-          value={values.can_help_anything ? [ALL, ...allCategoryIds] : (values.category_ids ?? [])}
+          value={
+            values.can_help_anything
+              ? [ALL, ...allCategoryIds]
+              : (values.category_ids ?? [])
+          }
           onChange={(next) => {
             const wasAll = Boolean(values.can_help_anything);
             const ids = next.filter((v) => v !== ALL);
             // "All" ticked → every kind; "All" unticked → none; otherwise "All" follows the ticks.
-            const all = !wasAll && next.includes(ALL) ? true : wasAll && !next.includes(ALL) ? false : ids.length === allCategoryIds.length;
-            setValue("category_ids", all ? allCategoryIds : wasAll && !next.includes(ALL) ? [] : ids);
+            const all =
+              !wasAll && next.includes(ALL)
+                ? true
+                : wasAll && !next.includes(ALL)
+                  ? false
+                  : ids.length === allCategoryIds.length;
+            setValue(
+              "category_ids",
+              all ? allCategoryIds : wasAll && !next.includes(ALL) ? [] : ids,
+            );
             setValue("can_help_anything", all);
           }}
           options={[
@@ -221,7 +358,11 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
           removeLabel={t.raw("onboarding.fields.removeItem") as string}
           value={values.district_ids ?? []}
           onChange={(v) => setValue("district_ids", v)}
-          options={reference.districts.map((d) => ({ value: d.id, label: L(d), keywords: `${d.name_en} ${d.name_ta}` }))}
+          options={reference.districts.map((d) => ({
+            value: d.id,
+            label: L(d),
+            keywords: `${d.name_en} ${d.name_ta}`,
+          }))}
         />
       </section>
 
@@ -238,7 +379,10 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
           error={err("language_codes")}
           value={values.language_codes ?? []}
           onChange={(v) => setValue("language_codes", v)}
-          options={reference.languages.map((l) => ({ value: l.code, label: L(l) }))}
+          options={reference.languages.map((l) => ({
+            value: l.code,
+            label: L(l),
+          }))}
         />
         <ToggleRow
           label={t("onboarding.fields.anyDay")}
@@ -253,7 +397,10 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
             error={err("available_weekdays")}
             value={values.available_weekdays ?? []}
             onChange={(v) => setValue("available_weekdays", v)}
-            options={WEEKDAYS.map((d) => ({ value: d, label: t(`weekdays.d${d}`) }))}
+            options={WEEKDAYS.map((d) => ({
+              value: d,
+              label: t(`weekdays.d${d}`),
+            }))}
           />
         ) : null}
       </section>
@@ -262,9 +409,14 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
       <section aria-labelledby="sec-docs" className={section}>
         <div>
           <h2 id="sec-docs" className="font-sans text-xl font-semibold">
-            {t("onboarding.fields.photoProofTitle")} <span className="text-base font-normal text-muted-foreground">({t("common.optional")})</span>
+            {t("onboarding.fields.photoProofTitle")}{" "}
+            <span className="text-base font-normal text-muted-foreground">
+              ({t("common.optional")})
+            </span>
           </h2>
-          <p className="mt-1 text-muted-foreground">{t("onboarding.fields.photoProofLead")}</p>
+          <p className="mt-1 text-muted-foreground">
+            {t("onboarding.fields.photoProofLead")}
+          </p>
         </div>
         <UploadsPanel {...uploads} />
       </section>
@@ -276,8 +428,15 @@ export function OnboardingWizard({ mode, initial, reference, locale, uploads }: 
             {t("onboarding.saveAndExit")}
           </Button>
         ) : null}
-        <Button type="submit" size="lg" className="sm:ml-auto" loading={saving} loadingText={t("common.saving")}>
-          <Check aria-hidden="true" /> {mode === "onboarding" ? t("onboarding.finish") : t("common.save")}
+        <Button
+          type="submit"
+          size="lg"
+          className="sm:ml-auto"
+          loading={saving}
+          loadingText={t("common.saving")}
+        >
+          <Check aria-hidden="true" />{" "}
+          {mode === "onboarding" ? t("onboarding.finish") : t("common.save")}
         </Button>
       </div>
     </form>

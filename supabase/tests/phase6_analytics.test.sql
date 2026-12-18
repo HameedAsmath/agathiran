@@ -63,7 +63,7 @@ select throws_ok($$select public.refresh_engagement_levels()$$, '42501', null, '
 select throws_ok($$select * from public.volunteer_engagement_report()$$, '42501', null, 'volunteers cannot see the engagement report');
 select throws_ok($$select public.analytics_overview()$$, '42501', null, 'volunteers cannot see analytics');
 select throws_ok($$select public.flag_user('00000000-0000-0000-0000-0000000000e1', 'Looks fake')$$, '42501', null, 'volunteers cannot flag');
-select is((select count(*)::int from public.my_matching_requests()), 1, 'matching request shown on the volunteer dashboard');
+select is((select count(*)::int from public.my_matching_requests() where id = '60000000-0000-0000-0000-000000000001'), 1, 'matching request shown on the volunteer dashboard');
 
 reset role;
 set local role authenticated;

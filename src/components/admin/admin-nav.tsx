@@ -5,16 +5,67 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { pickActiveHref } from "@/lib/nav/active";
 import { useTranslations } from "next-intl";
-import { BarChart3, ClipboardList, Flag, Gauge, Inbox, Settings2, Megaphone, FileCheck2, KeyRound, LayoutDashboard, LayoutGrid, MapPin, Menu, Tags, Users, UserCog } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardList,
+  Flag,
+  Gauge,
+  Inbox,
+  Settings2,
+  Megaphone,
+  FileCheck2,
+  KeyRound,
+  LayoutDashboard,
+  LayoutGrid,
+  MapPin,
+  Menu,
+  Tags,
+  Users,
+  UserCog,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-export type AdminNavItem = { href: string; key: string; icon: keyof typeof ICONS; badge?: number };
+export type AdminNavItem = {
+  href: string;
+  key: string;
+  icon: keyof typeof ICONS;
+  badge?: number;
+  badgeLabel?: string;
+};
 
-const ICONS = { analytics: BarChart3, engagement: Gauge, flags: Flag, settings: Settings2, inbox: Inbox, announcements: Megaphone, requests: ClipboardList, categories: LayoutGrid, overview: LayoutDashboard, users: Users, admins: UserCog, verification: FileCheck2, roles: KeyRound, tags: Tags, locations: MapPin };
+const ICONS = {
+  analytics: BarChart3,
+  engagement: Gauge,
+  flags: Flag,
+  settings: Settings2,
+  inbox: Inbox,
+  announcements: Megaphone,
+  requests: ClipboardList,
+  categories: LayoutGrid,
+  overview: LayoutDashboard,
+  users: Users,
+  admins: UserCog,
+  verification: FileCheck2,
+  roles: KeyRound,
+  tags: Tags,
+  locations: MapPin,
+};
 
-function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: () => void }) {
+function NavList({
+  items,
+  onNavigate,
+}: {
+  items: AdminNavItem[];
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("admin.nav");
   const pathname = usePathname();
   const search = useSearchParams();
@@ -37,13 +88,20 @@ function NavList({ items, onNavigate }: { items: AdminNavItem[]; onNavigate?: ()
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium",
-                active ? "bg-primary text-primary-foreground" : "hover:bg-secondary",
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "hover:bg-secondary",
               )}
             >
               <Icon className="size-5 shrink-0" aria-hidden="true" />
               <span className="flex-1">{t(item.key)}</span>
               {item.badge ? (
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">{item.badge}</span>
+                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">
+                  {item.badge}
+                  {item.badgeLabel ? (
+                    <span className="sr-only"> {item.badgeLabel}</span>
+                  ) : null}
+                </span>
               ) : null}
             </Link>
           </li>
@@ -74,7 +132,9 @@ export function AdminMobileNav({ items }: { items: AdminNavItem[] }) {
       </SheetTrigger>
       <SheetContent side="left" closeLabel={t("common.closeMenu")}>
         <SheetTitle>{t("admin.navLabel")}</SheetTitle>
-        <SheetDescription className="sr-only">{t("admin.navLabel")}</SheetDescription>
+        <SheetDescription className="sr-only">
+          {t("admin.navLabel")}
+        </SheetDescription>
         <nav aria-label={t("admin.navLabel")}>
           <NavList items={items} onNavigate={() => setOpen(false)} />
         </nav>

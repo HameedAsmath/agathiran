@@ -17,7 +17,13 @@ import { FormField } from "@/components/ui/form-field";
 import { PasswordInput } from "./password-input";
 import { FormAlert } from "./auth-card";
 
-export function SignupForm({ voice }: { voice?: boolean }) {
+export function SignupForm({
+  voice,
+  next,
+}: {
+  voice?: boolean;
+  next?: string;
+}) {
   const t = useTranslations();
   const [formError, setFormError] = React.useState<string | null>(null);
   const router = useRouter();
@@ -33,7 +39,13 @@ export function SignupForm({ voice }: { voice?: boolean }) {
     formState: { errors, isSubmitting },
   } = useForm<SignupInput>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { fullName: "", email: "", password: "", agree: false as unknown as true },
+    defaultValues: {
+      fullName: "",
+      email: "",
+      password: "",
+      agree: false as unknown as true,
+      next,
+    },
   });
 
   React.useEffect(() => {
@@ -46,7 +58,8 @@ export function SignupForm({ voice }: { voice?: boolean }) {
       const res = await signupAction(values);
       if (!res.ok) {
         if (res.fieldErrors) {
-          for (const [k, v] of Object.entries(res.fieldErrors)) setError(k as keyof SignupInput, { message: v });
+          for (const [k, v] of Object.entries(res.fieldErrors))
+            setError(k as keyof SignupInput, { message: v });
         }
         setFormError(t(`errors.${res.error}`));
         return;
@@ -75,8 +88,15 @@ export function SignupForm({ voice }: { voice?: boolean }) {
   if (sentTo) {
     return (
       <div className="space-y-5 text-center" role="status">
-        <MailCheck className="mx-auto size-14 text-primary" aria-hidden="true" />
-        <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold outline-none">
+        <MailCheck
+          className="mx-auto size-14 text-primary"
+          aria-hidden="true"
+        />
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-2xl font-semibold outline-none"
+        >
           {t("auth.verifyTitle")}
         </h2>
         <p className="text-lg">{t("auth.verifyLead", { email: sentTo })}</p>
@@ -102,8 +122,15 @@ export function SignupForm({ voice }: { voice?: boolean }) {
       ) : null}
       {formError ? <FormAlert>{formError}</FormAlert> : null}
 
-      <FormField id="fullName" label={t("auth.fullName")} error={err(errors.fullName?.message)} required>
-        {(aria) => <Input {...aria} autoComplete="name" {...register("fullName")} />}
+      <FormField
+        id="fullName"
+        label={t("auth.fullName")}
+        error={err(errors.fullName?.message)}
+        required
+      >
+        {(aria) => (
+          <Input {...aria} autoComplete="name" {...register("fullName")} />
+        )}
       </FormField>
       <FormField
         id="email"
@@ -112,7 +139,15 @@ export function SignupForm({ voice }: { voice?: boolean }) {
         error={err(errors.email?.message)}
         required
       >
-        {(aria) => <Input {...aria} type="email" autoComplete="email" inputMode="email" {...register("email")} />}
+        {(aria) => (
+          <Input
+            {...aria}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            {...register("email")}
+          />
+        )}
       </FormField>
       <FormField
         id="password"
@@ -121,7 +156,13 @@ export function SignupForm({ voice }: { voice?: boolean }) {
         error={err(errors.password?.message)}
         required
       >
-        {(aria) => <PasswordInput {...aria} autoComplete="new-password" {...register("password")} />}
+        {(aria) => (
+          <PasswordInput
+            {...aria}
+            autoComplete="new-password"
+            {...register("password")}
+          />
+        )}
       </FormField>
 
       <div className="space-y-1.5">
@@ -142,19 +183,33 @@ export function SignupForm({ voice }: { voice?: boolean }) {
           />
           <label htmlFor="agree" className="text-base">
             {t("auth.agreePrivacy")}{" "}
-            <Link href="/privacy" target="_blank" className="font-semibold text-primary underline underline-offset-4">
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
               {t("footer.privacy")}
             </Link>
           </label>
         </div>
         {errors.agree ? (
-          <p id="agree-error" role="alert" className="text-sm font-medium text-destructive">
+          <p
+            id="agree-error"
+            role="alert"
+            className="text-sm font-medium text-destructive"
+          >
             {err(errors.agree.message)}
           </p>
         ) : null}
       </div>
 
-      <Button type="submit" size="lg" className="w-full" loading={isSubmitting} loadingText={t("auth.signingUp")}>
+      <Button
+        type="submit"
+        size="lg"
+        className="w-full"
+        loading={isSubmitting}
+        loadingText={t("auth.signingUp")}
+      >
         {t("auth.signupButton")}
       </Button>
     </form>

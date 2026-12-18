@@ -92,22 +92,28 @@ export async function RequestPublicView({ r, locale, languages }: { r: PublicReq
             const start = d.start_time ?? r.default_start_time;
             const end = d.end_time ?? r.default_end_time;
             return (
-              <li key={d.id} className="grid gap-1 p-4 sm:grid-cols-[11rem_1fr_auto] sm:items-center sm:gap-4">
-                <span className="font-semibold">{formatDateRange(d.on_date, d.on_date, locale)}</span>
-                <span className="text-muted-foreground">
-                  {start ? (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="size-4" aria-hidden="true" /> {formatTime(start, locale)}
-                      {end ? ` – ${formatTime(end, locale)}` : ""}
-                    </span>
-                  ) : null}
-                  {d.subject ? ` · ${d.subject}` : ""}
-                  {lang(d.writing_language) ? ` · ${t("requestView.writeIn", { language: lang(d.writing_language) ?? "" })}` : ""}
-                  {d.note ? <span className="block text-sm">{d.note}</span> : null}
-                </span>
-                <span className="inline-flex items-center gap-1 font-medium text-primary">
-                  <Users className="size-4" aria-hidden="true" /> {t("landing.volunteersNeeded", { count: d.volunteers_needed ?? r.volunteers_needed })}
-                </span>
+              <li key={d.id} className="space-y-1.5 p-4">
+                {/* Line 1: the date, and how many volunteers are needed (wraps under on narrow screens) */}
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <span className="font-semibold">{formatDateRange(d.on_date, d.on_date, locale)}</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-primary">
+                    <Users className="size-4" aria-hidden="true" /> {t("landing.volunteersNeeded", { count: d.volunteers_needed ?? r.volunteers_needed })}
+                  </span>
+                </div>
+                {/* Line 2: time · subject · language — each piece stays whole and wraps as a unit */}
+                {start || d.subject || lang(d.writing_language) ? (
+                  <ul className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground [&>li+li]:before:mr-2 [&>li+li]:before:content-['·']">
+                    {start ? (
+                      <li className="inline-flex items-center gap-1 whitespace-nowrap">
+                        <Clock className="size-4" aria-hidden="true" /> {formatTime(start, locale)}
+                        {end ? ` – ${formatTime(end, locale)}` : ""}
+                      </li>
+                    ) : null}
+                    {d.subject ? <li>{d.subject}</li> : null}
+                    {lang(d.writing_language) ? <li>{t("requestView.writeIn", { language: lang(d.writing_language) ?? "" })}</li> : null}
+                  </ul>
+                ) : null}
+                {d.note ? <p className="text-sm">{d.note}</p> : null}
               </li>
             );
           })}

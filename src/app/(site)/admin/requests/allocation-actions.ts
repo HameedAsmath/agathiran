@@ -20,9 +20,19 @@ function refresh(requestId?: string) {
 export async function allocateAction(input: unknown): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("allocations.manage");
-    const p = z.object({ dateId: uuid, volunteerId: uuid, backup: z.boolean().default(false) }).parse(input);
+    const p = z
+      .object({
+        dateId: uuid,
+        volunteerId: uuid,
+        backup: z.boolean().default(false),
+      })
+      .parse(input);
     const supabase = await createClient();
-    const { error } = await supabase.rpc("allocate_volunteer", { p_date: p.dateId, p_volunteer: p.volunteerId, p_backup: p.backup });
+    const { error } = await supabase.rpc("allocate_volunteer", {
+      p_date: p.dateId,
+      p_volunteer: p.volunteerId,
+      p_backup: p.backup,
+    });
     if (error) return { ok: false, error: workflowErrorKey(error) };
     triggerDispatch();
     refresh();
@@ -30,12 +40,17 @@ export async function allocateAction(input: unknown): Promise<ActionResult> {
   });
 }
 
-export async function cancelAllocationAction(input: unknown): Promise<ActionResult> {
+export async function cancelAllocationAction(
+  input: unknown,
+): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("allocations.manage");
     const p = z.object({ allocationId: uuid, reason }).parse(input);
     const supabase = await createClient();
-    const { error } = await supabase.rpc("cancel_allocation", { p_allocation: p.allocationId, p_reason: p.reason || undefined });
+    const { error } = await supabase.rpc("cancel_allocation", {
+      p_allocation: p.allocationId,
+      p_reason: p.reason || undefined,
+    });
     if (error) return { ok: false, error: workflowErrorKey(error) };
     triggerDispatch();
     refresh();
@@ -43,7 +58,9 @@ export async function cancelAllocationAction(input: unknown): Promise<ActionResu
   });
 }
 
-export async function recordExternalAction(input: unknown): Promise<ActionResult> {
+export async function recordExternalAction(
+  input: unknown,
+): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("external_assignments.manage");
     const p = z
@@ -72,7 +89,9 @@ export async function cancelExternalAction(id: string): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("external_assignments.manage");
     const supabase = await createClient();
-    const { error } = await supabase.rpc("cancel_external_assignment", { p_id: uuid.parse(id) });
+    const { error } = await supabase.rpc("cancel_external_assignment", {
+      p_id: uuid.parse(id),
+    });
     if (error) return { ok: false, error: workflowErrorKey(error) };
     triggerDispatch();
     refresh();
@@ -80,12 +99,20 @@ export async function cancelExternalAction(id: string): Promise<ActionResult> {
   });
 }
 
-export async function decideWithdrawalAction(input: unknown): Promise<ActionResult> {
+export async function decideWithdrawalAction(
+  input: unknown,
+): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("allocations.manage");
-    const p = z.object({ withdrawalId: uuid, approve: z.boolean(), note: reason }).parse(input);
+    const p = z
+      .object({ withdrawalId: uuid, approve: z.boolean(), note: reason })
+      .parse(input);
     const supabase = await createClient();
-    const { error } = await supabase.rpc("decide_withdrawal", { p_withdrawal: p.withdrawalId, p_approve: p.approve, p_note: p.note || undefined });
+    const { error } = await supabase.rpc("decide_withdrawal", {
+      p_withdrawal: p.withdrawalId,
+      p_approve: p.approve,
+      p_note: p.note || undefined,
+    });
     if (error) return { ok: false, error: workflowErrorKey(error) };
     triggerDispatch();
     refresh();
@@ -93,7 +120,9 @@ export async function decideWithdrawalAction(input: unknown): Promise<ActionResu
   });
 }
 
-export async function confirmCompletionAction(input: unknown): Promise<ActionResult> {
+export async function confirmCompletionAction(
+  input: unknown,
+): Promise<ActionResult> {
   return guarded(async () => {
     await requirePermission("requests.complete");
     const p = z
@@ -133,4 +162,11 @@ export async function resolveAlertAction(id: string): Promise<ActionResult> {
     revalidatePath("/admin");
     return { ok: true };
   });
+}
+
+/** Opening a request's Volunteers page marks its new offers as seen (clears the badges). */
+export async function markOffersSeenAction(requestId: string): Promise<void> {
+  if (!/^[0-9a-f-]{36}$/.test(requestId)) return;
+  const supabase = await createClient();
+  await supabase.rpc("mark_offers_seen", { p_request: requestId });
 }

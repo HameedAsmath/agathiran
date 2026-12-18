@@ -215,8 +215,10 @@ on conflict (key) do nothing;
 -- Poster templates
 -- ---------------------------------------------------------------------
 insert into public.poster_templates (key, name, layout, config, is_default) values
+  ('appeal_navy', 'Navy appeal', 'appeal',
+   '{"primary":"#1c3d6e","accent":"#f6c33a","secondary":"#e8590c","background":"#fbf6ec","text":"#1b2433","pattern":"none","fields":{"date":true,"time":true,"place":true,"needed":true,"contact":true,"qr":true,"logo":true}}', true),
   ('teal_classic', 'Teal classic', 'classic',
-   '{"primary":"#0f5f53","accent":"#f2b544","background":"#fbf8f1","text":"#12302b","font":"sans","fields":{"date":true,"time":true,"place":true,"needed":true,"contact":true,"qr":true,"logo":true}}', true),
+   '{"primary":"#0f5f53","accent":"#f2b544","background":"#fbf8f1","text":"#12302b","font":"sans","fields":{"date":true,"time":true,"place":true,"needed":true,"contact":true,"qr":true,"logo":true}}', false),
   ('marigold_bold', 'Marigold bold', 'bold',
    '{"primary":"#b4540a","accent":"#0f5f53","background":"#fff4dc","text":"#2a1a07","font":"sans","fields":{"date":true,"time":true,"place":true,"needed":true,"contact":true,"qr":true,"logo":true}}', false),
   ('night_minimal', 'Night minimal', 'minimal',

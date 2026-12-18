@@ -861,6 +861,44 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"poster_images": {
+                  Row: {
+                    "category_id": number | null,"created_at": string,"id": string,"is_default": boolean,"label": string,"storage_path": string,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id"?: number | null,"created_at"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"storage_path": string,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "category_id"?: number | null,"created_at"?: string,"id"?: string,"is_default"?: boolean,"label"?: string,"storage_path"?: string,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "poster_images_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "assistance_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poster_images_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poster_images_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "poster_images_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "user_engagement_summary"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"poster_templates": {
                   Row: {
                     "config": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"is_default": boolean,"key": string,"layout": string,"name": string,"updated_at": string
@@ -1247,14 +1285,14 @@ isOneToOne: false
                   ]
                 },"request_interests": {
                   Row: {
-                    "acknowledged_reminder": boolean,"created_at": string,"id": string,"message": string | null,"request_id": string,"status": Database["public"]['Enums']["interest_status"],"updated_at": string,"volunteer_id": string,"withdraw_reason": string | null,"withdrawn_at": string | null
+                    "acknowledged_reminder": boolean,"created_at": string,"id": string,"message": string | null,"request_id": string,"staff_seen_at": string | null,"status": Database["public"]['Enums']["interest_status"],"updated_at": string,"volunteer_id": string,"withdraw_reason": string | null,"withdrawn_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "acknowledged_reminder"?: boolean,"created_at"?: string,"id"?: string,"message"?: string | null,"request_id": string,"status"?: Database["public"]['Enums']["interest_status"],"updated_at"?: string,"volunteer_id": string,"withdraw_reason"?: string | null,"withdrawn_at"?: string | null
+                    "acknowledged_reminder"?: boolean,"created_at"?: string,"id"?: string,"message"?: string | null,"request_id": string,"staff_seen_at"?: string | null,"status"?: Database["public"]['Enums']["interest_status"],"updated_at"?: string,"volunteer_id": string,"withdraw_reason"?: string | null,"withdrawn_at"?: string | null
                   }
                   Update: {
-                    "acknowledged_reminder"?: boolean,"created_at"?: string,"id"?: string,"message"?: string | null,"request_id"?: string,"status"?: Database["public"]['Enums']["interest_status"],"updated_at"?: string,"volunteer_id"?: string,"withdraw_reason"?: string | null,"withdrawn_at"?: string | null
+                    "acknowledged_reminder"?: boolean,"created_at"?: string,"id"?: string,"message"?: string | null,"request_id"?: string,"staff_seen_at"?: string | null,"status"?: Database["public"]['Enums']["interest_status"],"updated_at"?: string,"volunteer_id"?: string,"withdraw_reason"?: string | null,"withdrawn_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -2443,6 +2481,9 @@ isOneToOne: false
 "edit_comment":
 { Args: { "p_body"?: string,"p_comment": string,"p_delete"?: boolean }; Returns: undefined
                            },
+"enforce_rate_limit":
+{ Args: { "p_bucket": string,"p_max": number,"p_window_seconds": number }; Returns: undefined
+                           },
 "engagement_snapshot":
 { Args: Record<PropertyKey, never>; Returns: {
               "account_status": Database["public"]['Enums']["account_status"],"allocations_accepted": number,"approved_at": string,"assignments_completed": number,"computed_level": Database["public"]['Enums']["engagement_level"],"created_at": string,"interests_total": number,"last_interest_at": string,"last_login_at": string,"last_meaningful_at": string,"last_seen_at": string,"login_count": number,"recent_helps": number,"sessions_30d": number,"user_id": string,"withdrawals_total": number
@@ -2480,6 +2521,9 @@ isOneToOne: false
 "is_super_admin":
 { Args: { "uid"?: string }; Returns: boolean
                            },
+"is_trusted_volunteer":
+{ Args: { "uid": string }; Returns: boolean
+                           },
 "log_export":
 { Args: { "p_filters"?: Json,"p_kind": string,"p_rows": number }; Returns: undefined
                            },
@@ -2488,6 +2532,9 @@ isOneToOne: false
                            },
 "mark_notifications_read":
 { Args: { "p_ids"?: (string)[] }; Returns: undefined
+                           },
+"mark_offers_seen":
+{ Args: { "p_request": string }; Returns: number
                            },
 "mask_contacts":
 { Args: { "p": string }; Returns: string
@@ -2510,6 +2557,11 @@ isOneToOne: false
 "my_permissions":
 { Args: Record<PropertyKey, never>; Returns: {
               "permission_key": string,"scope_district_id": number
+            }[]
+                           },
+"new_offer_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "offers": number,"request_id": string
             }[]
                            },
 "notify_matching_volunteers":

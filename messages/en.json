@@ -40,7 +40,7 @@
     "login": "Log in",
     "signup": "Become a volunteer",
     "logout": "Log out",
-    "dashboard": "My dashboard",
+    "dashboard": "Volunteer dashboard",
     "admin": "Admin",
     "mainNavigation": "Main navigation",
     "messages": "Messages",
@@ -182,7 +182,8 @@
     "pendingLead": "Your account is created. A coordinator will review your details shortly. Meanwhile, you can complete your volunteer profile.",
     "callbackError": "This link has expired or was already used. Please request a new one.",
     "loggedIn": "You're logged in. Welcome back!",
-    "voiceNote": "First, type your name, email and a password. Right after that, you can answer the rest of the questions by speaking."
+    "voiceNote": "First, type your name, email and a password. Right after that, you can answer the rest of the questions by speaking.",
+    "signupFromRequest": "Thank you for wanting to help! After you join and fill in a short profile, we'll take you back to this request."
   },
   "validation": {
     "required": "Please fill in this field.",
@@ -279,7 +280,7 @@
     "completeProfile": "Complete your volunteer profile",
     "onboardingTitle": "Tell us how you would like to help",
     "onboardingLead": "The step-by-step volunteer profile (with “Join by speaking”) is being built in the next phase. Your account is safely created.",
-    "goToDashboard": "Go to my dashboard",
+    "goToDashboard": "Go to the volunteer dashboard",
     "shortcuts": "Shortcuts",
     "unread": "unread",
     "link": {
@@ -298,7 +299,19 @@
     "pastThanks": "{count, plural, =1 {You have helped once. Thank you!} other {You have helped # times. Thank you!}}",
     "completenessTitle": "Your profile is {percent}% complete",
     "completenessHint": "A complete profile helps coordinators match you with the right requests.",
-    "completeNow": "Complete my profile"
+    "completeNow": "Complete my profile",
+    "heroLead": "Thank you for being here. Every hour you give helps someone take part in exams, travel and daily life.",
+    "adminLink": "Admin dashboard",
+    "atAGlance": "At a glance",
+    "stat": {
+      "helped": "Times helped",
+      "upcoming": "Upcoming duties",
+      "waiting": "Offers waiting"
+    },
+    "openNowTitle": "Open requests right now",
+    "seeAll": "See all",
+    "noOpenRequests": "There are no open requests at the moment. Please check back soon.",
+    "forYouFallback": "Nothing matches your profile yet, so here are the requests that are open now."
   },
   "legal": {
     "privacyTitle": "Our privacy promise",
@@ -332,7 +345,11 @@
     "back": "All opportunities",
     "shareTitle": "Know someone who could help? Share this.",
     "questions": "Have a question about this request?",
-    "askCoordinator": "Ask a coordinator on WhatsApp"
+    "askCoordinator": "Ask a coordinator on WhatsApp",
+    "joinTitle": "Can you help? Join as a volunteer",
+    "joinBody": "It takes two minutes. Once a coordinator approves your account, you can offer help for this request.",
+    "joinCta": "Join as a volunteer",
+    "alreadyVolunteer": "Already a volunteer?"
   },
   "weekdays": {
     "d0": "Sunday",
@@ -466,7 +483,8 @@
     "review": {
       "edit": "Edit",
       "notProvided": "Not provided"
-    }
+    },
+    "backToRequest": "Go back to the request"
   },
   "uploads": {
     "optional": "optional",
@@ -1114,7 +1132,9 @@
       "delete": "Draft deleted."
     },
     "volunteers": "Volunteers",
-    "confirmCompletion": "Confirm completion"
+    "confirmCompletion": "Confirm completion",
+    "newOffers": "{count, plural, =1 {1 new offer} other {# new offers}}",
+    "newOffersLabel": "new volunteer offers"
   },
   "requestView": {
     "verifiedOnly": "Verified volunteers",
@@ -1155,7 +1175,8 @@
     "layouts": {
       "classic": "Classic",
       "bold": "Bold header",
-      "minimal": "Minimal"
+      "minimal": "Minimal",
+      "appeal": "Appeal (with picture)"
     },
     "background": "Background",
     "patterns": {
@@ -1168,7 +1189,8 @@
       "primary": "Main",
       "accent": "Highlight",
       "background": "Background",
-      "text": "Text"
+      "text": "Text",
+      "secondary": "Banner"
     },
     "textSize": "Text size",
     "headlineTa": "Tamil headline",
@@ -1194,8 +1216,76 @@
       "contact": "Questions? Call or WhatsApp",
       "urgent": "Urgent",
       "trust": "Agathiran Trust",
-      "tagline": "Every Ability Deserves Opportunity"
-    }
+      "tagline": "Every Ability Deserves Opportunity",
+      "appeal": {
+        "volunteersNeeded": "Volunteers needed",
+        "urgent": "Urgent",
+        "colDate": "Date / Day",
+        "colSubject": "Subject",
+        "colLanguage": "Language & Count",
+        "examTime": "Exam time",
+        "time": "Time",
+        "venue": "Venue",
+        "appeal": "Even if you can volunteer for just one day, please contact us. If you cannot volunteer, please share this poster.",
+        "canHelp": "Can you help? Apply now",
+        "scanApply": "Scan the QR code to see full details and apply",
+        "contacts": "Contacts",
+        "footer": "Volunteer Appeal by Agathiran Trust",
+        "scribeOne": "1 scribe",
+        "scribeMany": "{n} scribes",
+        "volunteerOne": "1 volunteer",
+        "volunteerMany": "{n} volunteers",
+        "moreDates": "+{n} more dates — scan the QR code for all",
+        "headline": "{category} volunteers needed",
+        "readingTime": "Reading time",
+        "travelTime": "Travel time",
+        "recordingTime": "Recording time",
+        "eventTime": "Event time",
+        "colMaterial": "Material",
+        "colRoute": "Route",
+        "colBook": "Book / material",
+        "colTask": "Task",
+        "colNeeded": "Volunteers needed",
+        "meetingPoint": "Meeting point",
+        "readerOne": "1 reader",
+        "readerMany": "{n} readers",
+        "escortOne": "1 escort",
+        "escortMany": "{n} escorts",
+        "timesVary": "Different each day — see the table above"
+      }
+    },
+    "picture": {
+      "title": "Picture",
+      "auto": "Automatic",
+      "none": "No picture",
+      "builtin": "Built-in",
+      "untitled": "Untitled",
+      "kindDefault": "This kind",
+      "autoHint": "Automatic uses the picture set for this kind of help, else its built-in picture.",
+      "upload": "Upload a picture",
+      "uploadHint": "JPG, PNG or WebP up to 3 MB. Wide pictures work best. Pictures are public — never upload private photos.",
+      "uploaded": "Picture uploaded.",
+      "uploadFailed": "Couldn't upload the picture. Please try again.",
+      "wrongType": "Please choose a JPG, PNG or WebP picture.",
+      "tooBig": "The picture is larger than 3 MB.",
+      "makeKindDefault": "Default for {kind}",
+      "savedDefault": "Default picture saved.",
+      "delete": "Delete",
+      "confirmDelete": "Delete this picture for everyone?",
+      "deleted": "Picture deleted.",
+      "reset": "Reset picture to Automatic",
+      "resetShort": "Reset"
+    },
+    "settings": "Poster settings",
+    "reset": "Reset",
+    "resetAllShort": "Reset all",
+    "resetAll": "Reset everything to the template's design",
+    "resetColours": "Reset colours to the template's",
+    "resetTextSize": "Reset text size to the template's",
+    "resetHeadlines": "Clear custom headlines",
+    "resetFields": "Reset what's shown to the template's",
+    "allFields": "All",
+    "exportFailed": "Couldn't create the file. Try choosing a different picture."
   },
   "categoryAdmin": {
     "title": "Kinds of help",
@@ -1402,6 +1492,10 @@
     "account_approved": {
       "title": "Welcome to Agathiran Trust!",
       "body": "Your volunteer account is approved. You can now offer to help with requests near you."
+    },
+    "new_offer": {
+      "title": "New offer to help: {request}",
+      "body": "{actor} offered to help. Open the request to choose volunteers."
     }
   },
   "notifEmail": {

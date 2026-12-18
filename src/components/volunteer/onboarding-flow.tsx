@@ -20,6 +20,7 @@ export function OnboardingFlow({
   draftStep,
   hasDraft,
   startInVoice,
+  returnTo,
 }: {
   initial: VolunteerProfileInput;
   reference: ReferenceData;
@@ -28,9 +29,13 @@ export function OnboardingFlow({
   draftStep: number;
   hasDraft: boolean;
   startInVoice: boolean;
+  /** Page to go back to when done (the request a visitor came from). */
+  returnTo?: string;
 }) {
   const t = useTranslations("onboarding");
-  const [mode, setMode] = React.useState<Mode>(hasDraft ? "type" : startInVoice ? "voice" : "choose");
+  const [mode, setMode] = React.useState<Mode>(
+    hasDraft ? "type" : startInVoice ? "voice" : "choose",
+  );
   const [values, setValues] = React.useState(initial);
   const [fromVoice, setFromVoice] = React.useState(false);
   const [wizardKey, setWizardKey] = React.useState(0);
@@ -41,8 +46,18 @@ export function OnboardingFlow({
         <h2 className="text-xl font-semibold">{t("chooseMode")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {[
-            { m: "type" as const, icon: Keyboard, title: t("typeMode"), body: t("typeModeBody") },
-            { m: "voice" as const, icon: Mic, title: t("voiceMode"), body: t("voiceModeBody") },
+            {
+              m: "type" as const,
+              icon: Keyboard,
+              title: t("typeMode"),
+              body: t("typeModeBody"),
+            },
+            {
+              m: "voice" as const,
+              icon: Mic,
+              title: t("voiceMode"),
+              body: t("voiceModeBody"),
+            },
           ].map((o) => (
             <button
               key={o.m}
@@ -80,8 +95,12 @@ export function OnboardingFlow({
 
   return (
     <div className="space-y-4">
-      {hasDraft && !fromVoice ? <FormAlert tone="info">{t("resumeDraft")}</FormAlert> : null}
-      {fromVoice ? <FormAlert tone="success">{t("voiceReview")}</FormAlert> : null}
+      {hasDraft && !fromVoice ? (
+        <FormAlert tone="info">{t("resumeDraft")}</FormAlert>
+      ) : null}
+      {fromVoice ? (
+        <FormAlert tone="success">{t("voiceReview")}</FormAlert>
+      ) : null}
       <OnboardingWizard
         key={wizardKey}
         mode="onboarding"
@@ -90,6 +109,7 @@ export function OnboardingFlow({
         reference={reference}
         locale={locale}
         uploads={uploads}
+        returnTo={returnTo}
       />
     </div>
   );

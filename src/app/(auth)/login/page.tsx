@@ -10,12 +10,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("login") };
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const t = await getTranslations("auth");
   const sp = await searchParams;
   const next = sp.next ? safeNextPath(sp.next) : undefined;
   const notice =
-    sp.reason === "expired" ? t("sessionExpired") : sp.reason === "link" ? t("callbackError") : undefined;
+    sp.reason === "expired"
+      ? t("sessionExpired")
+      : sp.reason === "link"
+        ? t("callbackError")
+        : undefined;
 
   return (
     <AuthCard
@@ -24,7 +32,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       footer={
         <p>
           {t("noAccount")}{" "}
-          <Link href="/signup" className="font-semibold text-primary underline underline-offset-4">
+          <Link
+            href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
+            className="font-semibold text-primary underline underline-offset-4"
+          >
             {t("createAccount")}
           </Link>
         </p>
