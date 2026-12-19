@@ -35,7 +35,7 @@ The app is a standard Next.js 16 app (`pnpm build`, `pnpm start`). Options:
 
 | Host | Notes |
 |---|---|
-| Vercel Hobby | Easiest; **check the non-commercial-use restriction** for a charitable trust (see FREE_TIER_LIMITS.md). |
+| Vercel Hobby (chosen; `vercel.json` runs it in Mumbai, `bom1`) | Easiest; **check the non-commercial-use restriction** for a charitable trust (see FREE_TIER_LIMITS.md). |
 | Netlify Free | v1 already runs there; supports Next.js via its runtime. |
 | Cloudflare Workers | Via OpenNext adapter; generous free tier, commercial use allowed. |
 
@@ -69,14 +69,14 @@ on conflict (key) do update set value = excluded.value;
 ## 6. Production readiness checklist
 
 - [ ] All variables from `.env.example` set on the host; `NEXT_PUBLIC_SITE_URL` is the real https URL.
-- [ ] `pnpm build` passes on the host; Node 20+.
+- [ ] `pnpm build` passes on the host; Node 24 (`package.json` → `engines`).
 - [ ] `pnpm supabase db push` applied every migration; `seed.sql` run once; first Super Admin created.
 - [ ] Auth: confirm email **off**, SMTP (Brevo) configured, redirect URLs include the production domain, JWT hook enabled.
 - [ ] `private.job_config` set (dispatch URL + `CRON_SECRET`); pg_cron jobs listed: `select jobname, schedule from cron.job;` → lifecycle, reminders, dispatch, engagement, rate-limit cleanup.
 - [ ] Brevo webhook pointing to `/api/webhooks/email?token=…`; sending domain verified.
 - [ ] VAPID keys generated for production.
 - [ ] Response headers on any page include `Content-Security-Policy` with a nonce and `Strict-Transport-Security` (check with `curl -sI https://YOUR_DOMAIN/`).
-- [ ] Supabase backups: Free plan has no point-in-time recovery — schedule a weekly `pnpm supabase db dump` (or Dashboard → Database → Backups download) and keep copies off-site.
+- [ ] Supabase backups: Free plan has no point-in-time recovery — run a weekly `pnpm supabase db dump` (the Free plan has no backups to download) and keep copies off-site.
 
 ## 7. Post-deploy checks
 

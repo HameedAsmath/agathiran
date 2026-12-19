@@ -147,7 +147,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 - Admins and staff land on `/admin` after login (volunteers on `/dashboard` / onboarding).
 - "← Back" button on messages, notifications, settings, profile and admin pages (returns to the previous in-app page, otherwise to a sensible parent).
 - Volunteer sign-up no longer needs email confirmation (`enable_confirmations: false`); accounts still wait for coordinator approval. Production: turn off *Confirm email* in Supabase.
-- `.nvmrc` pins Node 20 (Node 18 can't run the test tool).
+- `.nvmrc` pins Node 24, the same version Vercel uses (Supabase's library is dropping Node 20).
 - Removed the "Confirm it's you" password re-check from admin actions (staff sessions still end after 12 hours; actions stay permission-checked and audited).
 - Volunteer onboarding is one short page; Kinds of help has an "All of these" checkbox; admin sidebar scrolls; Users & volunteers page redesigned (status tabs, compact filters, removable filter chips, clickable rows).
 

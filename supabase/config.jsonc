@@ -507,5 +507,37 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // Live project only ("agathiran", Mumbai). Local development ignores this section.
+  // NOTE: a full config push also sends our email templates; do that when Brevo is set up.
+  // The first three settings are ours; the rest keep the live project's own values so a
+  // config push never sends local-only settings (localhost addresses, lower limits).
+  "remotes": {
+    "production": {
+      "project_id": "wdifgzhukuggetpmuqmu",
+      "auth": {
+        // Puts staff roles into logins.
+        "hook": {
+          "custom_access_token": {
+            "enabled": true,
+            "uri": "pg-functions://postgres/public/custom_access_token_hook"
+          }
+        },
+        "minimum_password_length": 8,
+        "email": {
+          // Volunteers sign up without confirming; a coordinator approves every account.
+          "enable_confirmations": false,
+          "max_frequency": "1m0s",
+          "otp_length": 8
+        },
+        // Add the site address here when the app is deployed.
+        "additional_redirect_urls": [],
+        "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
+        "sms": { "enable_confirmations": true }
+      },
+      "db": { "pooler": { "default_pool_size": 15, "max_client_conn": 200 } },
+      "storage": { "vector": { "enabled": false } }
+    }
   }
 }

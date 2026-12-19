@@ -17,7 +17,7 @@ Bilingual (English / தமிழ்), accessible (WCAG 2.2 AA target), mobile-f
 
 ## Quick start (local)
 
-Requirements: Node 20+, pnpm, Docker (for local Supabase).
+Requirements: Node 24, pnpm, Docker (for local Supabase).
 
 ```bash
 pnpm install
