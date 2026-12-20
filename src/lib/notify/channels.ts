@@ -40,7 +40,7 @@ export const TYPE_RULES: Record<
     email: true,
     push: true,
   },
-  account_approved: { pref: null, essential: true, email: true, push: false },
+  account_approved: { pref: null, essential: true, email: true, push: true },
   assignment_reminder: {
     pref: "reminders",
     essential: false,

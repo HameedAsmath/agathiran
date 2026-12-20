@@ -17,6 +17,7 @@ import {
 import { requireStaff, can } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
+import { NotificationCheck } from "@/components/pwa/notification-check";
 import { ApproveButton } from "@/components/admin/user-actions";
 import { AlertsList, type AlertItem } from "@/components/admin/alerts-list";
 
@@ -86,6 +87,8 @@ export default async function AdminOverview() {
         <h1 className="text-3xl font-semibold">{t("overviewTitle")}</h1>
         <p className="mt-1 text-muted-foreground">{t("overviewLead", { name: user.fullName.split(" ")[0] })}</p>
       </div>
+
+      <NotificationCheck userId={user.id} />
 
       {/* 1. Needs your action */}
       <section aria-labelledby="todo-title" className="space-y-3">

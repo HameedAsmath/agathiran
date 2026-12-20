@@ -17,6 +17,9 @@ import {
   HandHeart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NotificationCheck } from "@/components/pwa/notification-check";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isSupabaseConfigured } from "@/lib/env";
 import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/motion/reveal";
 import { HeroIllustration } from "@/components/brand/hero-illustration";
@@ -31,6 +34,7 @@ export default async function LandingPage() {
   const locale = await getLocale();
   const [upcoming, stats] = await Promise.all([getUpcomingRequests(6), getImpactStats()]);
   const coordinators = getCoordinators();
+  const user = isSupabaseConfigured() ? await getCurrentUser() : null;
 
   const steps = [
     { icon: UserPlus, title: t("landing.how1Title"), body: t("landing.how1Body") },
@@ -47,6 +51,11 @@ export default async function LandingPage() {
 
   return (
     <>
+      {user ? (
+        <div className="container-page empty:hidden *:mt-4">
+          <NotificationCheck userId={user.id} />
+        </div>
+      ) : null}
       {/* ---------------- Hero ---------------- */}
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <div

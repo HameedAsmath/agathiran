@@ -24,6 +24,7 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/layout/back-button";
+import { NotificationCheck } from "@/components/pwa/notification-check";
 import { Badge } from "@/components/ui/badge";
 import {
   AssignmentCard,
@@ -284,6 +285,7 @@ export default async function DashboardPage() {
   return (
     <div className="container-page max-w-6xl space-y-6 py-8 sm:py-10">
       <BackButton fallback={user.isStaff ? "/admin" : "/"} />
+      <NotificationCheck userId={user.id} />
       {/* Welcome */}
       <section className="relative overflow-hidden rounded-3xl border bg-card p-6 sm:p-8">
         <div

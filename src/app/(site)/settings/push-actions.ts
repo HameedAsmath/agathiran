@@ -47,11 +47,13 @@ export async function sendTestPushAction(title: string, body: string): Promise<A
   if (!user) return { ok: false, error: "sessionExpired" };
   if (!isPushConfigured()) return { ok: false, error: "pushNotConfigured" };
   const supabase = await createClient();
-  const { data: subs } = await supabase.from("push_subscriptions").select("endpoint, p256dh, auth_secret").eq("user_id", user.id).is("revoked_at", null);
+  const { data: subs } = await supabase.from("push_subscriptions").select("id, endpoint, p256dh, auth_secret").eq("user_id", user.id).is("revoked_at", null);
   let sent = 0;
   for (const s of subs ?? []) {
     const r = await sendPush(s, { title: title.slice(0, 80), body: body.slice(0, 160), url: "/notifications", tag: "test" });
     if (r.ok) sent++;
+    // That device is gone (uninstalled, or permission removed): stop counting it as connected.
+    else if (r.gone) await supabase.from("push_subscriptions").update({ revoked_at: new Date().toISOString() }).eq("id", s.id);
   }
   return sent ? { ok: true, data: { sent } } : { ok: false, error: "pushFailed" };
 }

@@ -27,7 +27,8 @@ export async function sendPush(
     await sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_secret } },
       JSON.stringify(payload),
-      { TTL: 60 * 60 * 24, urgency: "normal" },
+      // "high" so a sleeping phone shows it straight away instead of when it next wakes up.
+      { TTL: 60 * 60 * 24, urgency: "high" },
     );
     return { ok: true };
   } catch (e) {

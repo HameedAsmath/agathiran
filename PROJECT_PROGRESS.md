@@ -100,6 +100,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 - Delivery: dispatcher (claims each row once, per-type channel rules + preferences, daily email budget), email providers Brevo / Resend / Mailpit (local) / console, Web Push (VAPID, dead subscriptions revoked), delivery logs, email-failure alerts, provider webhook, cron safety net every minute.
 - Comments on request pages: threads, replies, @mentions with suggestions, edit/delete, phone numbers and emails hidden automatically, coordinator badge.
 - Messaging: volunteers write to the coordinators' shared inbox; staff can message any person; live updates.
+- Notification check (Dec 2026): home page, volunteer dashboard and admin overview show a reminder that names what stops this person's notifications (off, blocked, iPhone not on the Home Screen, old iOS, inside another app, switched-off topics, no phone connected), with steps per phone in Settings. Lost connections are repaired silently; logging out disconnects the phone. Rules in `lib/push/device.ts`, tested in `tests/unit/push-device.test.ts`.
 - Announcements (`/admin/announcements`): audience filters, recipient preview, in-app + email + push, friendly template, history, password re-check, duplicate-send guard. "Notify volunteers nearby" on published requests.
 - Reminders the day before and 2 hours before an assignment.
 - Settings → Phone notifications (permission only on tap, test send, turn off), iPhone Add-to-Home-Screen guide, Android install button.

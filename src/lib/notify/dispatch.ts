@@ -110,7 +110,7 @@ export async function dispatchPending(limit = 50): Promise<{ processed: number; 
 
     if (channels.push && pushOn) {
       for (const s of subs?.filter((x) => x.user_id === n.user_id) ?? []) {
-        const res = await sendPush(s, { title: text.title, body: text.body.slice(0, 180), url: n.link_path ?? "/notifications", tag: n.type, lang: locale });
+        const res = await sendPush(s, { title: text.title, body: text.body.slice(0, 180), url: n.link_path ?? "/notifications", tag: n.id, lang: locale });
         await db.from("push_delivery_logs").insert({ subscription_id: s.id, notification_id: n.id, status: res.ok ? "accepted" : "failed", http_status: res.ok ? 201 : res.status });
         if (res.ok) {
           stats.pushes++;

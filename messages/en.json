@@ -263,12 +263,7 @@
     "installTitle": "Add Agathiran to your home screen",
     "installBody": "Open it like an app and get notified when someone near you needs help.",
     "installButton": "Install app",
-    "installLater": "Not now",
-    "iosTitle": "Add to Home Screen on iPhone",
-    "iosStep1": "Tap the Share button (a square with an arrow) at the bottom of Safari.",
-    "iosStep2": "Scroll down and tap “Add to Home Screen”.",
-    "iosStep3": "Tap “Add”. From now on, open Agathiran from your Home Screen.",
-    "iosNote": "On iPhone, notifications only work after you add Agathiran to your Home Screen."
+    "installLater": "Not now"
   },
   "dashboard": {
     "welcome": "Vanakkam, {name}!",
@@ -609,7 +604,8 @@
       "direct_messages": "New messages",
       "announcements": "Announcements from the trust"
     },
-    "phoneNotifications": "Phone notifications"
+    "phoneNotifications": "Phone notifications",
+    "someOff": "Some notifications are switched off, so you may miss something."
   },
   "admin": {
     "reauthTitle": "Confirm it's you",
@@ -1610,12 +1606,126 @@
     "enabled": "Phone notifications are on.",
     "disabled": "Phone notifications are off for this device.",
     "failed": "Couldn't turn on notifications. Please try again.",
-    "denied": "Notifications are blocked for this site. To allow them, open your browser's site settings and allow notifications, then come back.",
     "unsupported": "This browser can't show notifications. You'll still see everything in the app and by email.",
     "test": "Send a test",
     "testTitle": "Agathiran test notification",
     "testBody": "Notifications are working. Thank you!",
-    "testSent": "Test sent — check your notifications."
+    "testSent": "Test sent — check your notifications.",
+    "unavailable": "Phone notifications aren't set up on this website yet. You'll still see everything in the app and by email.",
+    "testFailed": "The test couldn't be sent. Turn notifications off and on again, then try once more.",
+    "turnOnAll": "Turn on all",
+    "allOn": "All your notifications are on.",
+    "notNow": "Not now",
+    "showHow": "Show me how",
+    "done": "Done",
+    "enabledCheck": "Notifications are on. Send a test to make sure they reach you.",
+    "notArriving": "The test didn't arrive?",
+    "remind": {
+      "off": {
+        "title": "Notifications are off on this phone",
+        "body": "Turn them on so you never miss a request for help, your duties or a message."
+      },
+      "blocked": {
+        "title": "Notifications are blocked on this phone",
+        "body": "You won't be told when someone needs your help. It takes a minute to allow them in your phone's settings."
+      },
+      "ios-install": {
+        "title": "One more step to get notifications on your iPhone",
+        "body": "Add Agathiran to your Home Screen and open it from there. iPhone only allows notifications that way."
+      },
+      "ios-safari": {
+        "title": "Open Agathiran in Safari to get notifications",
+        "body": "This page is open inside another app, where notifications can't work."
+      },
+      "ios-update": {
+        "title": "Update your iPhone to get notifications",
+        "body": "Notifications need iOS 16.4 or newer."
+      },
+      "android-chrome": {
+        "title": "Open Agathiran in Chrome to get notifications",
+        "body": "This browser can't show notifications."
+      },
+      "desktop": {
+        "title": "Get notified on your phone too",
+        "body": "Your phone isn't connected yet. Open this website on your phone, log in and turn on notifications."
+      },
+      "partial": {
+        "title": "Some of your notifications are switched off",
+        "body": "Switched off: {list}. Turn them on to make sure you receive everything."
+      }
+    },
+    "why": {
+      "iosInstall": "On iPhone, notifications only work after you add Agathiran to your Home Screen.",
+      "iosSafari": "This page is open inside another app. Open it in Safari first.",
+      "iosUpdate": "Your iPhone's software is too old for notifications.",
+      "androidChrome": "This browser can't show notifications. Use Chrome instead.",
+      "blockedIos": "Notifications are blocked. Allow them in your iPhone's settings:",
+      "blockedAndroid": "Notifications are blocked. Allow them in your browser:",
+      "blockedAndroidApp": "Notifications are blocked. Allow them in your phone's settings:",
+      "blockedDesktop": "Notifications are blocked in this browser. To allow them:"
+    },
+    "help": {
+      "iosInstall": {
+        "1": "Tap the Share button (a square with an arrow pointing up). If you don't see it, tap the ••• button first.",
+        "2": "Scroll down and tap “Add to Home Screen”, then tap “Add”.",
+        "3": "Close this page and open Agathiran from the new icon on your Home Screen.",
+        "4": "Log in once more, then tap “Turn on” and “Allow”."
+      },
+      "iosSafari": {
+        "1": "Tap the ••• or Share button and choose “Open in Safari” (or “Open in browser”).",
+        "2": "If you don't see it, copy the website address and paste it into Safari.",
+        "3": "Log in there and follow the steps you are shown."
+      },
+      "iosUpdate": {
+        "1": "Open the iPhone's Settings app, then General, then Software Update.",
+        "2": "Install the update. You need iOS 16.4 or newer.",
+        "3": "Come back here and follow the steps you are shown."
+      },
+      "androidChrome": {
+        "1": "Tap the ⋮ or ••• button and choose “Open in Chrome” (or “Open in browser”).",
+        "2": "If you don't see it, copy the website address and paste it into Chrome.",
+        "3": "Log in there and turn on notifications."
+      },
+      "blockedIos": {
+        "1": "Open the iPhone's Settings app and tap Notifications.",
+        "2": "Find Agathiran in the list and tap it.",
+        "3": "Turn on “Allow Notifications”, then come back here."
+      },
+      "blockedAndroid": {
+        "1": "Tap the small icon to the left of the website address at the top.",
+        "2": "Tap Permissions, then Notifications, and choose Allow.",
+        "3": "If it is still blocked: open your phone's Settings, then Apps, then Chrome, then Notifications, and turn them on.",
+        "4": "Come back to this page."
+      },
+      "blockedAndroidApp": {
+        "1": "Press and hold the Agathiran icon on your Home Screen, then tap App info (ⓘ).",
+        "2": "Tap Notifications and turn them on.",
+        "3": "If it is still blocked: in App info for Chrome, turn on Notifications there too.",
+        "4": "Come back to this page."
+      },
+      "blockedDesktop": {
+        "1": "Click the icon to the left of the website address.",
+        "2": "Find Notifications and choose Allow.",
+        "3": "Reload this page."
+      },
+      "silentIos": {
+        "1": "Turn off Focus or Do Not Disturb, and take the phone off silent.",
+        "2": "Open the iPhone's Settings, then Notifications, then Agathiran. Turn on Lock Screen, Banners and Sounds.",
+        "3": "Turn notifications off and on again here, then send another test."
+      },
+      "silentAndroid": {
+        "1": "Turn off Do Not Disturb and Battery Saver.",
+        "2": "Open your phone's Settings, then Apps, then Chrome (or Agathiran), then Notifications. Make sure everything is on.",
+        "3": "In the same place, open Battery and choose Unrestricted if your phone offers it.",
+        "4": "Turn notifications off and on again here, then send another test."
+      },
+      "silentDesktop": {
+        "1": "Check that your computer's settings allow notifications from this browser.",
+        "2": "Turn off Focus or Do Not Disturb.",
+        "3": "Send another test."
+      }
+    },
+    "turnOnNow": "Turn on now"
   },
   "analytics": {
     "title": "Analytics",
