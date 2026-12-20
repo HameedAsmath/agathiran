@@ -101,6 +101,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 - Comments on request pages: threads, replies, @mentions with suggestions, edit/delete, phone numbers and emails hidden automatically, coordinator badge.
 - Messaging: volunteers write to the coordinators' shared inbox; staff can message any person; live updates.
 - Notification check (Dec 2026): home page, volunteer dashboard and admin overview show a reminder that names what stops this person's notifications (off, blocked, iPhone not on the Home Screen, old iOS, inside another app, switched-off topics, no phone connected), with steps per phone in Settings. Lost connections are repaired silently; logging out disconnects the phone. Rules in `lib/push/device.ts`, tested in `tests/unit/push-device.test.ts`.
+- Public feedback (Dec 2026): staff with `feedback.manage` (Admin, Communication Manager) post it on people's behalf at `/admin/feedback`, with a required consent tick. Three show on the home page, the rest at `/stories` (9 per page, no login). Replaced the sample stories. Table `feedback`, migration `20261222000100`, tests `feedback.test.sql`.
 - Announcements (`/admin/announcements`): audience filters, recipient preview, in-app + email + push, friendly template, history, password re-check, duplicate-send guard. "Notify volunteers nearby" on published requests.
 - Reminders the day before and 2 hours before an assignment.
 - Settings → Phone notifications (permission only on tap, test send, turn off), iPhone Add-to-Home-Screen guide, Android install button.

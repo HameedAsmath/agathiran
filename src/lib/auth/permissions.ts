@@ -42,6 +42,7 @@ export const PERMISSIONS = [
   "locations.manage",
   "categories.manage",
   "posters.manage",
+  "feedback.manage",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[number];

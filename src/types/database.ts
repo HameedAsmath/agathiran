@@ -625,6 +625,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"feedback": {
+                  Row: {
+                    "consent_given": boolean,"created_at": string,"created_by": string | null,"display_name": string | null,"id": string,"is_featured": boolean,"is_visible": boolean,"person": string,"quote_en": string | null,"quote_ta": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "consent_given": boolean,"created_at"?: string,"created_by"?: string | null,"display_name"?: string | null,"id"?: string,"is_featured"?: boolean,"is_visible"?: boolean,"person"?: string,"quote_en"?: string | null,"quote_ta"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "consent_given"?: boolean,"created_at"?: string,"created_by"?: string | null,"display_name"?: string | null,"id"?: string,"is_featured"?: boolean,"is_visible"?: boolean,"person"?: string,"quote_en"?: string | null,"quote_ta"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feedback_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "member_directory"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feedback_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feedback_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "user_engagement_summary"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"generated_posters": {
                   Row: {
                     "created_at": string,"created_by": string | null,"format": string,"id": string,"locale": string,"overrides": NonNullable<Json>,"request_id": string,"storage_path": string | null,"template_id": string | null

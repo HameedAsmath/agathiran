@@ -112,13 +112,6 @@
     "how4Title": "Make a difference",
     "how4Body": "Show up, help with patience, and see the impact you make over time.",
     "storiesTitle": "Stories from our community",
-    "story1Quote": "I wrote my 10th standard exams with a volunteer scribe who was patient and kind. I scored better than I hoped.",
-    "story1Name": "A student from Madurai",
-    "story2Quote": "Two hours on a Saturday is all it takes. Every time I walk out of the exam hall, I feel I gained more than I gave.",
-    "story2Name": "Volunteer scribe, college student",
-    "story3Quote": "My father travels to the hospital by train every month. The escort volunteers made those journeys safe and stress-free.",
-    "story3Name": "A family member from Dindigul",
-    "storiesNote": "Names withheld to protect privacy.",
     "ctaTitle": "Someone near you is counting on a little help.",
     "ctaBody": "No special training needed — just patience, punctuality and a kind heart.",
     "ctaJoin": "Join as a volunteer",
@@ -626,7 +619,8 @@
       "analytics": "Analytics",
       "engagement": "Volunteer engagement",
       "flags": "Flags",
-      "settings": "Settings"
+      "settings": "Settings",
+      "feedback": "Feedback"
     },
     "approveNamed": "Approve {name}",
     "approved": "{name} is approved. Welcome to the team!",
@@ -867,7 +861,8 @@
       "settings_manage": "Manage settings",
       "locations_manage": "Manage locations",
       "categories_manage": "Manage assistance categories",
-      "posters_manage": "Manage poster templates"
+      "posters_manage": "Manage poster templates",
+      "feedback_manage": "Manage public feedback"
     },
     "alertsTitle": "Needs attention",
     "workTitle": "Today's work",
@@ -1977,5 +1972,44 @@
       "archived": "Archived by an admin. History is kept; can be restored."
     },
     "schedule": "Levels are recalculated every night at 2:30 am."
+  },
+  "feedback": {
+    "publicLead": "In their own words: the people we help, their families and our volunteers.",
+    "none": "No stories yet. Please come back soon.",
+    "seeMore": "See more stories",
+    "nameWithheld": "Name withheld",
+    "person": {
+      "helped": "Person we helped",
+      "family": "Family member",
+      "volunteer": "Volunteer"
+    },
+    "adminLead": "Post feedback on behalf of the people you help. Everyone can read it on the website, without logging in. The home page shows three; the rest are under “See more stories”.",
+    "adminNone": "No feedback yet. Add the first one and it will appear on the home page.",
+    "add": "Add feedback",
+    "edit": "Edit feedback",
+    "shown": "On the website",
+    "hidden": "Hidden",
+    "featuredBadge": "Shown first",
+    "hide": "Hide",
+    "show": "Show",
+    "nowHidden": "Hidden from the website.",
+    "nowShown": "Now on the website.",
+    "formHint": "Write what the person said, in their own words. Fill in Tamil, English or both. Leave out phone numbers, addresses and health details.",
+    "quoteTa": "Feedback in Tamil",
+    "quoteEn": "Feedback in English",
+    "who": "Who said it?",
+    "name": "Name to show",
+    "nameHint": "For example “Kumar” or “A student from Madurai”. If empty, we show “Name withheld”.",
+    "visible": "Show on the website",
+    "featured": "Show first",
+    "featuredHint": "Comes before the others on the home page.",
+    "consent": "The person agreed to this being public",
+    "consentHint": "For a child, a parent or guardian agreed. Delete the feedback if they change their mind.",
+    "needText": "Write at least 10 letters in Tamil or English.",
+    "needConsent": "Confirm that the person agreed before saving.",
+    "saved": "Feedback saved.",
+    "deleted": "Feedback deleted.",
+    "deleteTitle": "Delete this feedback?",
+    "deleteBody": "It disappears from the website and can't be brought back. To take it off for now, use Hide instead."
   }
 }

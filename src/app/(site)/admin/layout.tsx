@@ -84,6 +84,15 @@ export default async function AdminLayout({
           },
         ]
       : []),
+    ...(can(user, "feedback.manage")
+      ? [
+          {
+            href: "/admin/feedback",
+            key: "feedback",
+            icon: "feedback" as const,
+          },
+        ]
+      : []),
     ...(can(user, "users.view") || can(user, "volunteers.view")
       ? [{ href: "/admin/users", key: "users", icon: "users" as const }]
       : []),

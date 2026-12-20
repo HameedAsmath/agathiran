@@ -33,6 +33,7 @@ insert into public.permissions (key, module, label, description, is_sensitive) v
   ('messages.bulk',              'communication','Send bulk messages',                'Send announcements to filtered groups', true),
   ('notifications.send',         'communication','Send notifications',                'Trigger request notifications to matched volunteers', false),
   ('notifications.manage',       'communication','Manage notification settings',      'Configure matching and notification defaults', true),
+  ('feedback.manage',            'communication','Manage public feedback',            'Post, edit, hide and delete feedback shown on the public website', false),
   ('tags.manage',                'organisation', 'Manage tags',                       'Create, rename and delete tags', false),
   ('tags.assign',                'organisation', 'Assign tags',                       'Add and remove tags on users', false),
   ('flags.view',                 'organisation', 'View suspicious-user flags',        'See private flags', false),
@@ -68,6 +69,7 @@ with grants(role_key, perm) as (values
   ('admin', 'requests.create'), ('admin', 'requests.edit'), ('admin', 'requests.publish'),
   ('admin', 'interests.view'), ('admin', 'allocations.manage'), ('admin', 'requests.complete'),
   ('admin', 'messages.send'), ('admin', 'alerts.view'), ('admin', 'analytics.view'), ('admin', 'flags.view'), ('admin', 'flags.manage'),
+  ('admin', 'feedback.manage'), ('communication_manager', 'feedback.manage'),
 
   ('request_manager', 'requests.view_all'), ('request_manager', 'requests.create'),
   ('request_manager', 'requests.edit'), ('request_manager', 'requests.publish'),

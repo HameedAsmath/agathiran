@@ -8,7 +8,6 @@ import {
   MessageCircle,
   Mic,
   Phone,
-  Quote,
   ShieldCheck,
   Sparkles,
   UserPlus,
@@ -25,6 +24,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { HeroIllustration } from "@/components/brand/hero-illustration";
 import { CategoryIcon, CATEGORY_KEYS } from "@/components/brand/category-icon";
 import { getImpactStats, getUpcomingRequests } from "@/lib/data/public";
+import { getFeedback } from "@/lib/data/feedback";
+import { FeedbackCard } from "@/components/feedback/feedback-card";
 import { getCoordinators } from "@/lib/site";
 import { telLink, whatsappLink } from "@/lib/utils";
 import { formatDateRange } from "@/lib/format";
@@ -32,7 +33,7 @@ import { formatDateRange } from "@/lib/format";
 export default async function LandingPage() {
   const t = await getTranslations();
   const locale = await getLocale();
-  const [upcoming, stats] = await Promise.all([getUpcomingRequests(6), getImpactStats()]);
+  const [upcoming, stats, feedback] = await Promise.all([getUpcomingRequests(6), getImpactStats(), getFeedback({ size: 3 })]);
   const coordinators = getCoordinators();
   const user = isSupabaseConfigured() ? await getCurrentUser() : null;
 
@@ -41,12 +42,6 @@ export default async function LandingPage() {
     { icon: Search, title: t("landing.how2Title"), body: t("landing.how2Body") },
     { icon: HandHeart, title: t("landing.how3Title"), body: t("landing.how3Body") },
     { icon: Sparkles, title: t("landing.how4Title"), body: t("landing.how4Body") },
-  ];
-
-  const stories = [
-    { quote: t("landing.story1Quote"), name: t("landing.story1Name") },
-    { quote: t("landing.story2Quote"), name: t("landing.story2Name") },
-    { quote: t("landing.story3Quote"), name: t("landing.story3Name") },
   ];
 
   return (
@@ -237,25 +232,33 @@ export default async function LandingPage() {
       </section>
 
       {/* ---------------- Stories ---------------- */}
-      <section aria-labelledby="stories-title" className="border-y bg-card py-16">
-        <div className="container-page">
-          <h2 id="stories-title" className="text-3xl font-semibold sm:text-4xl">
-            {t("landing.storiesTitle")}
-          </h2>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {stories.map((s, i) => (
-              <Reveal as="li" key={s.name} delay={i * 0.08}>
-                <figure className="flex h-full flex-col rounded-xl bg-primary-soft p-6">
-                  <Quote className="size-8 text-primary" aria-hidden="true" />
-                  <blockquote className="mt-3 flex-1 text-lg">{s.quote}</blockquote>
-                  <figcaption className="mt-4 font-semibold text-primary">— {s.name}</figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-muted-foreground">{t("landing.storiesNote")}</p>
-        </div>
-      </section>
+      {/* Real feedback posted by staff (Admin → Feedback). No entries, no section. */}
+      {feedback.items.length ? (
+        <section aria-labelledby="stories-title" className="border-y bg-card py-16">
+          <div className="container-page">
+            <h2 id="stories-title" className="text-3xl font-semibold sm:text-4xl">
+              {t("landing.storiesTitle")}
+            </h2>
+            <ul className="mt-8 grid gap-5 md:grid-cols-3">
+              {feedback.items.map((f, i) => (
+                <Reveal as="li" key={f.id} delay={i * 0.08}>
+                  <FeedbackCard item={f} short />
+                </Reveal>
+              ))}
+            </ul>
+            {/* Also when a long story is shortened above, so it can be read in full. */}
+            {feedback.total > feedback.items.length || feedback.items.some((f) => Math.max(f.quoteEn?.length ?? 0, f.quoteTa?.length ?? 0) > 140) ? (
+              <div className="mt-8 text-center">
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/stories">
+                    {t("feedback.seeMore")} <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       {/* ---------------- CTA ---------------- */}
       <section aria-labelledby="cta-title" className="py-16">
