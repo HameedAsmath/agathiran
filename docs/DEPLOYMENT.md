@@ -76,7 +76,7 @@ on conflict (key) do update set value = excluded.value;
 - [ ] Brevo webhook pointing to `/api/webhooks/email?token=…`; sending domain verified.
 - [ ] VAPID keys generated for production.
 - [ ] Response headers on any page include `Content-Security-Policy` with a nonce and `Strict-Transport-Security` (check with `curl -sI https://YOUR_DOMAIN/`).
-- [ ] Supabase backups: Free plan has no point-in-time recovery — run a weekly `pnpm supabase db dump` (the Free plan has no backups to download) and keep copies off-site.
+- [ ] Supabase backups: Free plan has no point-in-time recovery — turn on the weekly copy with `pnpm backup:auto on` (the Free plan has no backups to download). See [BACKUPS.md](./BACKUPS.md).
 
 ## 7. Post-deploy checks
 
