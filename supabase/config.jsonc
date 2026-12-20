@@ -510,7 +510,7 @@
   },
 
   // Live project only ("agathiran", Mumbai). Local development ignores this section.
-  // NOTE: a full config push also sends our email templates; do that when Brevo is set up.
+  // The email templates are live too (pushed Dec 2026, sent through Brevo SMTP set in the dashboard).
   // The first three settings are ours; the rest keep the live project's own values so a
   // config push never sends local-only settings (localhost addresses, lower limits).
   "remotes": {
@@ -531,8 +531,9 @@
           "max_frequency": "1m0s",
           "otp_length": 8
         },
-        // Add the site address here when the app is deployed.
-        "additional_redirect_urls": [],
+        // Where login and password-reset links lead.
+        "site_url": "https://agathiran.vercel.app",
+        "additional_redirect_urls": ["https://agathiran.vercel.app/**"],
         "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } },
         "sms": { "enable_confirmations": true }
       },

@@ -108,7 +108,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 
 **Fixed during testing**: `web-push` import (no default export in v4); CSP blocked the local `ws://` realtime socket; live updates silently missing (channels joined before the login session loaded → now `subscribeToChanges()` waits for it, unique channel names); phone masking missed "98765 43210".
 
-**Not yet verified**: real phone push (this test browser blocks notifications — please try Settings → Phone notifications on Android and on an iPhone from the Home Screen); Brevo in production (needs account + domain); announcement composer end-to-end in a browser (covered by database tests).
+**Not yet verified**: real phone push (this test browser blocks notifications — please try Settings → Phone notifications on Android and on an iPhone from the Home Screen); Brevo delivery webhook in production (password reset and announcement emails were received on the live site, Dec 2026); announcement composer end-to-end in a browser (covered by database tests).
 
 ## Phase 6 — Analytics & engagement ✅
 
@@ -154,7 +154,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 ## Next steps (after Phase 7)
 
 - Hosted Supabase project + production deployment (follow DEPLOYMENT.md checklist).
-- Brevo account and verified domain; Gemini key for AI reading.
+- Own email domain for Brevo (live with a verified Gmail sender, which may land in spam); Gemini key for AI reading.
 - Optional: migrate v1 volunteers/requests.
 - Real-user testing with volunteers and coordinators (Tamil, elderly users, screen readers).
 
@@ -166,7 +166,7 @@ Parser improvements from testing: Tamil district names (incl. case endings), fir
 | Hosted Supabase project | **Needed** — URL, anon key, service-role key, DB password (for `supabase db push`) |
 | Gemini API key | Needed in Phase 3 |
 | Cloudflare R2 | Needed in Phase 3 (posters) — account id, access key, secret, bucket, public URL |
-| Email provider | Local: Mailpit. Production: Brevo account + verified domain needed (also used as Supabase SMTP) |
+| Email provider | Local: Mailpit. Production: Brevo, working with a verified Gmail sender (also used as Supabase SMTP); own domain recommended |
 | VAPID keys | Local keys in `.env.local`; generate new ones for production |
 
 ## Open questions for the trust
