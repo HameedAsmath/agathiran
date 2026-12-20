@@ -2,11 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LayoutDashboard, LogOut, MessageCircle, Settings, ShieldCheck, UserRound } from "lucide-react";
-import { toast } from "sonner";
-import { logoutAction } from "@/app/(auth)/actions";
+import { useLogout } from "./use-logout";
 import { Button } from "@/components/ui/button";
 import { RoleBadges, type RoleInfo } from "@/components/admin/role-badge";
 import {
@@ -20,15 +18,8 @@ import {
 
 export function UserMenu({ name, isStaff, roles = [] }: { name: string; isStaff: boolean; roles?: RoleInfo[] }) {
   const t = useTranslations();
-  const router = useRouter();
+  const { logout } = useLogout();
   const initial = name.trim().charAt(0).toUpperCase() || "?";
-
-  async function onLogout() {
-    const res = await logoutAction();
-    toast.success(t("auth.loggedOut"));
-    router.replace(res.ok && res.redirectTo ? res.redirectTo : "/");
-    router.refresh();
-  }
 
   return (
     <DropdownMenu>
@@ -73,7 +64,7 @@ export function UserMenu({ name, isStaff, roles = [] }: { name: string; isStaff:
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onLogout}>
+        <DropdownMenuItem onSelect={() => logout()}>
           <LogOut aria-hidden="true" /> {t("nav.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
